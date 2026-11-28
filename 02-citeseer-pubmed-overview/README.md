@@ -118,7 +118,7 @@ For a binary bag-of-words, a row such as `[0, 1, 1, 0]` means the presence of tw
 
 The description of the CiteSeer release links the construction of the 3703-position vocabulary to stemming, stop-word removal and filtering by document frequency. Stemming merges some word forms by their stem, the stop list excludes selected words, and document frequency counts the documents with at least one occurrence of a word. This is the preparation history of the original features; in the notebook the finished matrix is read without repeating these operations. The threshold of ten documents from the release description is not checked here by a separate examination of the columns.
 
-The density of the matrix is defined as $\operatorname{nnz}(X)/(N F)$: the number of non-zero cells divided by the number of all cells. The mean number of active features per node equals $\operatorname{nnz}(X)/N$, so the density equals this mean divided by $F$. For CiteSeer it is about $31.6/3703\approx0.85\%$, for Cora $18.2/1433\approx1.27\%$. Thus more active positions per paper can go together with a lower density of the whole matrix because of a larger vocabulary.
+The density of the matrix is defined as $\mathrm{nnz}(X)/(N F)$: the number of non-zero cells divided by the number of all cells. The mean number of active features per node equals $\mathrm{nnz}(X)/N$, so the density equals this mean divided by $F$. For CiteSeer it is about $31.6/3703\approx0.85\%$, for Cora $18.2/1433\approx1.27\%$. Thus more active positions per paper can go together with a lower density of the whole matrix because of a larger vocabulary.
 
 ### 5.3 Category IDs and the placeholder-label caveat
 
@@ -202,7 +202,7 @@ The matrix density is 10.02%, substantially higher than CiteSeer's despite the s
 
 ### TF and IDF in a toy example
 
-In a hypothetical corpus of four documents, consider two words. The first occurs in all four, the second in only one. For the illustrative rule $\operatorname{IDF}(t)=\log(N/\operatorname{df}(t))$, the first receives $\log(4/4)=0$, the second $\log(4/1)=\log4$. With equal TF, the second receives a larger weight because it is rarer across the corpus. If TF is taken as the number of occurrences in a document, three occurrences multiply this IDF by three. Other TF conventions may divide the frequency by the document length or transform it with a logarithm.
+In a hypothetical corpus of four documents, consider two words. The first occurs in all four, the second in only one. For the illustrative rule $\mathrm{IDF}(t)=\log(N/\mathrm{df}(t))$, the first receives $\log(4/4)=0$, the second $\log(4/1)=\log4$. With equal TF, the second receives a larger weight because it is rarer across the corpus. If TF is taken as the number of occurrences in a document, three occurrences multiply this IDF by three. Other TF conventions may divide the frequency by the document length or transform it with a logarithm.
 
 This explains two different levels of counting. TF refers to a specific paper, document frequency to the number of papers containing the word. Repeating a word ten times in one paper does not increase its document frequency by ten. Smoothing and additive constants can change zero and non-zero weights, so the formula of the toy example cannot be used to reverse-engineer the exact PubMed recipe.
 

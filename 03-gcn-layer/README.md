@@ -301,7 +301,7 @@ C10 is a path with an isolated node: $N = 5$, links $(0,1)$, $(1,2)$, $(2,3)$, n
 $$
 S_{01} = S_{10} = S_{23} = S_{32} = \tfrac{1}{\sqrt{2 \cdot 3}} = \tfrac{1}{\sqrt 6} \approx 0.4082,\qquad
 S_{12} = S_{21} = \tfrac{1}{\sqrt{3 \cdot 3}} = \tfrac13,\qquad
-\operatorname{diag}(S) = \left[\tfrac12, \tfrac13, \tfrac13, \tfrac12, 1\right].
+\mathrm{diag}(S) = \left[\tfrac12, \tfrac13, \tfrac13, \tfrac12, 1\right].
 $$
 
 As in C1, the graph is written down twice: as a list of pairs for the dense reference and as an `edge_index` literal for the own layer. The inputs $X$, $W$, $b$, $R$ and the tolerances are the same. Every calculation of C10 receives the new graph explicitly: the gradient helper of section 6.1 is tied to graph C1 and is not reused, and the new function `gradients_on_graph` takes the graph as an argument.
