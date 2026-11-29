@@ -27,7 +27,7 @@ The **degree** including the self-loop is $\widetilde{d}_v = \sum_u \widetilde{A
 The scale of a plain sum can depend strongly on the number of neighbours. If all neighbours have the same scalar feature 1, a node with 168 neighbours gets the sum 168, and a node with one neighbour gets 1. For arbitrary features growth is not guaranteed: positive and negative terms can cancel. Normalization limits the influence of the number of links; it does not promise the same scale for every output. The layer of Kipf and Welling uses the **symmetric normalization**
 
 $$
-S = \widetilde{D}^{-1/2}\,\widetilde{A}\,\widetilde{D}^{-1/2}, \qquad S_{vu} = \frac{\widetilde{A}_{vu}}{\sqrt{\widetilde{d}_v\,\widetilde{d}_u}},
+S = \widetilde{D}^{-1/2} \widetilde{A} \widetilde{D}^{-1/2}, \qquad S_{vu} = \frac{\widetilde{A}_{vu}}{\sqrt{\widetilde{d}_v \widetilde{d}_u}},
 $$
 
 where $\widetilde{D}$ is the diagonal degree matrix. In the notebook this matrix is denoted $S$; in the paper it is written as $\hat{A}$.
@@ -55,10 +55,10 @@ Normalizing the adjacency and normalizing the features are different operations.
 The linear part of the layer is
 
 $$
-Z = S\,(XW) + \mathbf{1}\,b^{\top},
+Z = S (XW) + \mathbf{1} b^{\top},
 $$
 
-where $X$ has size $N \times F_{\mathrm{in}}$, $W$ has size $F_{\mathrm{in}} \times F_{\mathrm{out}}$, and the optional **bias** $b$ has length $F_{\mathrm{out}}$. The notation $\mathbf{1}\,b^{\top}$ means that the same vector $b$ is added to every row. The next representation is obtained with a nonlinearity, for example $H = \mathrm{ReLU}(Z)$; in the notebook it is applied outside the layer.
+where $X$ has size $N \times F_{\mathrm{in}}$, $W$ has size $F_{\mathrm{in}} \times F_{\mathrm{out}}$, and the optional **bias** $b$ has length $F_{\mathrm{out}}$. The notation $\mathbf{1} b^{\top}$ means that the same vector $b$ is added to every row. The next representation is obtained with a nonlinearity, for example $H = \mathrm{ReLU}(Z)$; in the notebook it is applied outside the layer.
 
 Mathematically $(SX)W=S(XW)$: this is the associativity of the matrix product for compatible sizes. If $F_{\mathrm{out}}<F_{\mathrm{in}}$, computing XW first is advantageous for the subsequent aggregation, because fewer columns are passed along the edges. For an example with Cora features the input width is 1433, but this is an explanation of sizes, not a run on Cora performed here. If the output width is larger than the input width, the compression argument no longer applies. Cost estimate of the chosen path: of the order of $NF_{\mathrm{in}}F_{\mathrm{out}}$ for the dense XW and $\mathrm{nnz}(S)F_{\mathrm{out}}$ for the sparse product; this is an estimate of the number of operations, not a time measurement. In finite precision, mathematically equal expressions can differ in the last digits.
 
@@ -192,7 +192,7 @@ The own $S$ is a sparse COO tensor with unique ordered coordinates, of size $5 \
 Then one row of the output is written out by hand. Node 1 has the neighbours 0, 2 and 3, so without bias
 
 $$
-z_1 = \tfrac14\,h_1 + \tfrac{1}{\sqrt 8}\,(h_0 + h_2 + h_3),\qquad z_4 = h_4,
+z_1 = \tfrac14 h_1 + \tfrac{1}{\sqrt 8} (h_0 + h_2 + h_3),\qquad z_4 = h_4,
 $$
 
 where $h_u = (XW)_u$. The rows $h_u$ are computed one at a time as $\sum_k X_{uk}W_{k\cdot}$, without any matrix of the graph. The hand-computed result $z_1 = (-0.0739,\ 0.2327)$ and $z_4 = h_4 = (0.4107,\ -0.7704)$ coincides with the output of the layer. This check is the most transparent one: it shows which neighbours enter the row and with which weights.
@@ -214,7 +214,7 @@ A **gradient** is the vector of partial derivatives of a scalar quantity with re
 A check needs a scalar, but the output $Z$ is a matrix. The notebook takes a fixed non-uniform matrix $R$ and the scalar
 
 $$
-L = \sum_{v,j} Z_{vj}\,R_{vj}.
+L = \sum_{v,j} Z_{vj} R_{vj}.
 $$
 
 The non-uniformity of R makes the test more sensitive to which element of Z enters L. If all elements of R were equal, the sum of the elements of Z would not change under a permutation of those elements, and some placement errors could stay hidden. The chosen R assigns different coefficients to the outputs. This is a test functional for checking derivatives, not the loss function of a classifier: there are no labels here.
@@ -223,7 +223,7 @@ For such an $L$ the derivatives can be written explicitly. Since $\partial L/\pa
 
 $$
 \frac{\partial L}{\partial W} = (SX)^{\top} R,\qquad
-\frac{\partial L}{\partial X} = S^{\top} R\,W^{\top},\qquad
+\frac{\partial L}{\partial X} = S^{\top} R W^{\top},\qquad
 \frac{\partial L}{\partial b} = R^{\top}\mathbf{1}.
 $$
 
@@ -231,7 +231,7 @@ The notebook does not print these formulas, but they explain the saved numbers. 
 
 Each of the three calculations gets its own copies of $X$, $W$ and $b$ with the same starting values, and its own autograd graph. This rules out a shared or accumulated `.grad` – a typical error in which a second call of `backward` adds the gradient to an already existing one. The gradient of PyG with respect to `lin.weight` is transposed before the comparison with $\partial L/\partial W$. No optimizer step is taken. All gradients exist, are finite, are not entirely zero and agree between the three calculations, with a maximal printed C3 error of $8.88 \cdot10^{-16}$.
 
-The dimensions of the derivatives repeat the dimensions of the variables: dL/dX is 5×3, dL/dW is 3×2, dL/db has length 2. To verify the first formula it is convenient to introduce H=SX. Then $dL=\sum_{v,j}R_{vj}\sum_k H_{vk}\,dW_{kj}$; the coefficient of $dW_{kj}$ is $\sum_v H_{vk}R_{vj}$, that is, an element of $H^\top R$. The same reasoning gives $S^\top R W^\top$ for X. This is a short mathematical explanation, not an additional backward pass in the notebook.
+The dimensions of the derivatives repeat the dimensions of the variables: dL/dX is 5×3, dL/dW is 3×2, dL/db has length 2. To verify the first formula it is convenient to introduce H=SX. Then $dL=\sum_{v,j}R_{vj}\sum_k H_{vk} dW_{kj}$; the coefficient of $dW_{kj}$ is $\sum_v H_{vk}R_{vj}$, that is, an element of $H^\top R$. The same reasoning gives $S^\top R W^\top$ for X. This is a short mathematical explanation, not an additional backward pass in the notebook.
 
 The own branch creates a new module and a new leaf X; the dense branch creates independent X/W/b; the PyG branch creates its own module and X. `.clone().requires_grad_()` produces a tensor with the required starting value that requires a derivative. `.backward()` on a scalar accumulates derivatives in the `.grad` of leaf tensors and parameters. `.detach()`, used when recording L or comparing results, separates the **obtained result** from the graph; this must not happen to the argument W inside the forward pass being checked. `torch.no_grad()` is acceptable during the initial copying of module weights: after copying, the parameters themselves still require gradients. If, however, inside the function given to gradcheck its argument W were replaced by an independent parameter through such copying, the dependence on the argument would disappear, and a different function would be checked.
 
@@ -286,7 +286,7 @@ A node number is only a position in the tensors, not a property of the paper (se
 A new forward pass on the relabelled inputs must give
 
 $$
-S' = P\,S\,P^{\top},\qquad Z' = P\,Z.
+S' = P S P^{\top},\qquad Z' = P Z.
 $$
 
 This property is called **permutation equivariance**: a permutation of the input leads to the same permutation of the output. It is important that $S'$ and $Z'$ are computed anew rather than obtained by permuting the finished result. Otherwise the check would be trivially true.
