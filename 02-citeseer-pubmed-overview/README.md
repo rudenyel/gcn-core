@@ -212,7 +212,13 @@ The difference is visible when rows are compared. For a hypothetical binary vect
 
 ### Sum, Euclidean norm and row normalization
 
-The sum of non-negative values $s(x)=\sum_j x_j$ characterizes their overall numerical scale. The Euclidean norm $\lVert x\rVert_2=\sqrt{\sum_j x_j^2}$ computes a different quantity, taking into account how the weight is distributed across coordinates. It can be understood as the length of the vector from the origin. This is the numerical length of the representation, not the length of the text and not the magnitude of a medical attribute.
+The sum of non-negative values $s(x)=\sum_j x_j$ characterizes their overall numerical scale. The Euclidean norm is defined as
+
+```math
+\lVert x\rVert_2 = \sqrt{\sum_j x_j^2}.
+```
+
+It computes a different quantity, taking into account how the weight is distributed across coordinates. It can be understood as the length of the vector from the origin. This is the numerical length of the representation, not the length of the text and not the magnitude of a medical attribute.
 
 For the artificial vector $x=(3,4,0)$, the sum is seven and the norm five. Dividing by the sum gives $(3/7,4/7,0)$ with sum one but norm $5/7$. Dividing by the norm gives $(0.6,0.8,0)$ with unit norm and sum 1.4. Hence scaling to unit sum and scaling to unit Euclidean length are different operations; the word "normalization" alone does not specify a particular algorithm.
 
@@ -326,7 +332,13 @@ Feature dimensionality sets the input width of the first learned transformation.
 
 The graph operator has a different storage problem. A dense `float32` PubMed matrix would contain 19717 squared cells, about 1.6 GB in decimal units. The two-row `int64` index tensor with 88648 columns takes about 1.4 MB of actual indices. A sparse weighted operator also needs values and auxiliary indices, but not storage of all absent links. Sparsity of the graph and sparsity of the features are related storage ideas applied to different matrices.
 
-For context: a common variant of GCN uses the operator `D̃^(-1/2) (A + I) D̃^(-1/2)`, where `D̃` contains the degrees after adding self-connections. It aggregates feature representations with degree-dependent weights; in general it is not an ordinary arithmetic mean. The notebook neither builds nor applies this operator. The raw self-loops must be distinguished from the self-connections introduced by a model.
+For context: a common variant of GCN uses the operator
+
+```math
+\widetilde{D}^{-1/2}(A + I)\widetilde{D}^{-1/2},
+```
+
+where $\widetilde{D}$ contains the degrees after adding self-connections. It aggregates feature representations with degree-dependent weights; in general it is not an ordinary arithmetic mean. The notebook neither builds nor applies this operator. The raw self-loops must be distinguished from the self-connections introduced by a model.
 
 An all-zero row gives no initial feature signal of its own, but a connected node can obtain a non-zero representation from its neighbours; bias terms can also matter. The node affects normalization through its connectivity, so its presence is not equivalent to its removal. An isolated node with non-zero features, conversely, has attribute information even without neighbours. None of these observations determines the sign or size of a change in accuracy.
 

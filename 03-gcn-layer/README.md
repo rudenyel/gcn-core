@@ -164,7 +164,14 @@ The inputs have $F_{\mathrm{in}}=3$ and $F_{\mathrm{out}}=2$. Different widths m
 
 For example, the first row $X_0=(-1.13, -0.01, -1.40)$ is multiplied by
 
-$$W=\begin{pmatrix}1.24&-1.23\\-0.49&0.13\\-0.07&1.04\end{pmatrix}.$$
+```math
+W =
+\begin{pmatrix}
+1.24 & -1.23 \\
+-0.49 & 0.13 \\
+-0.07 & 1.04
+\end{pmatrix}.
+```
 
 Its first output before aggregation is $-1.13\cdot1.24+(-0.01)(-0.49)+(-1.40)(-0.07)=-1.2983$, and the second is $(-1.13)(-1.23)+(-0.01)(0.13)+(-1.40)(1.04)=-0.0674$. This is the arithmetic expansion of the same row h₀ that the notebook prints. The node has not yet gathered its neighbours: so far only XW has been computed.
 
