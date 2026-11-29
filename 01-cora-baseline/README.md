@@ -1,5 +1,7 @@
 # Stage 01. How Cora is built: from files to a graph
 
+[English](README.md) | [Русский](01_cora_data_check.ru.md) | [Čeština](01_cora_data_check.cs.md)
+
 This guide accompanies [01_cora_data_check.ipynb](01_cora_data_check.ipynb) ([Open in Colab](https://colab.research.google.com/drive/1aSnxOKviDIXvcYxp-2mX75mObVc6iJ5a)). It explains the data structures and the meaning of the calculations and of the saved results. The numbering follows the notebook, including the detailed inspection of the Planetoid files in Section 2. All numerical observations refer to the public split and to the data without user-defined transformations examined in the notebook.
 
 The task is node classification: predict the topic of a scientific paper from its word features and its links to other papers. Here Cora means a specific selection of 2708 machine learning papers, not the entire original Cora collection. The notebook describes this selection; no model is trained, classification accuracy is not measured, and the usefulness of graph information for predictions is not established.

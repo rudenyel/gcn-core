@@ -1,5 +1,7 @@
 # Stage 02. Differences between Cora, CiteSeer and PubMed
 
+[English](README.md) | [Русский](02_citeseer_pubmed_data_check.ru.md) | [Čeština](02_citeseer_pubmed_data_check.cs.md)
+
 This guide accompanies [02_citeseer_pubmed_data_check.ipynb](02_citeseer_pubmed_data_check.ipynb) ([Open in Colab](https://colab.research.google.com/drive/1SWRS49rCZ3_rRd0LlwucmyKv5OMez96O)). Its sections follow the notebook and explain the calculations and the differences they reveal. The main focus is on data representation, the meaning of the features, the training labels and the structure of the graphs. The numerical observations refer to the saved examination of the Planetoid data without user-supplied transforms, with the public split.
 
 All three datasets describe citation networks, but they are not interchangeable samples of one task. Cora contains machine learning papers, CiteSeer contains papers in six topic categories, and PubMed here means the Pubmed-Diabetes selection, labelled by the diabetes category addressed in the publication. A paper is a node; its target label, its row of word features, its links and its group membership describe different aspects of that node.
