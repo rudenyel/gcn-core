@@ -1,7 +1,5 @@
 # GCN Study Guide: Foundations, Derivation, and Limitations
 
-[English](README.md) | [Русский](README.ru.md) | [Čeština](README.cs.md)
-
 ## Purpose
 
 This guide collects the theory behind graph convolutional networks (GCN) used in the gcn-core project: the linear algebra and graph matrices the layer is built from, the neural-network part of the layer, the spatial (message passing) and spectral views, the derivation of the layer formula by Kipf and Welling, the training setting, and the properties and limitations of GCN. All parts use one running example – graph C1 from the stage 03 notebook: five nodes, edges $(0,1)$, $(1,2)$, $(1,3)$, node 4 is isolated.

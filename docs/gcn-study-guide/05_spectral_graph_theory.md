@@ -1,7 +1,5 @@
 # 05. Spectral graph theory
 
-[English](05_spectral_graph_theory.md) | [Русский](05_spectral_graph_theory.ru.md) | [Čeština](05_spectral_graph_theory.cs.md)
-
 [Contents](README.md) | [← 04. The GCN layer as message passing](04_message_passing.md) | [06. Deriving the GCN formula →](06_gcn_derivation.md)
 
 ## Why this part

@@ -1,7 +1,5 @@
 # 04. The GCN layer as message passing
 
-[English](04_message_passing.md) | [Русский](04_message_passing.ru.md) | [Čeština](04_message_passing.cs.md)
-
 [Contents](README.md) | [← 03. Neural network: the forward pass](03_neural_network_forward.md) | [05. Spectral graph theory →](05_spectral_graph_theory.md)
 
 ## Why this part

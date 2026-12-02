@@ -1,7 +1,5 @@
 # 01. Linear algebra for GCN
 
-[English](01_linear_algebra.md) | [Русский](01_linear_algebra.ru.md) | [Čeština](01_linear_algebra.cs.md)
-
 [Contents](README.md) | [02. A graph and its matrices →](02_graphs_and_matrices.md)
 
 ## Course map

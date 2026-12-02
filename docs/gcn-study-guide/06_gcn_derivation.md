@@ -1,7 +1,5 @@
 # 06. Deriving the GCN formula: from spectral convolution to $S$
 
-[English](06_gcn_derivation.md) | [Русский](06_gcn_derivation.ru.md) | [Čeština](06_gcn_derivation.cs.md)
-
 [Contents](README.md) | [← 05. Spectral graph theory](05_spectral_graph_theory.md) | [07. Task and training →](07_task_and_training.md)
 
 ## Why this part

@@ -1,7 +1,5 @@
 # Stage 03. The GCN layer: implementation and checks on small graphs
 
-[English](README.md) | [Русский](03_gcn_layer_check.ru.md) | [Čeština](03_gcn_layer_check.cs.md)
-
 A single GCN layer transforms node features taking their neighbourhood into account. In the [stage 03 notebook](03_gcn_layer_check.ipynb) ([Open in Colab](https://colab.research.google.com/drive/1FKgFk_neS68xgbTOaJ2efxwzKaGSD2R8)) this operation is implemented in PyTorch and checked on small graphs. Below we go through its mathematical meaning, the structure of the code, the derivatives and the checks C1–C10 in turn.
 
 Stage 03 moves from describing the data to the first part of the model. Stages 01 and 02 established which features, labels and links are available in Cora, CiteSeer and PubMed. Here we implement one operation with which the model will transform features using the graph. No dataset is loaded; there is no training, no classification loss, no optimizer step and no accuracy. Agreement of the checks means that the operation and its derivatives are computed correctly, not that the graph is useful for classification.

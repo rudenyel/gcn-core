@@ -1,7 +1,5 @@
 # 08. Properties and limitations of GCN
 
-[English](08_properties_and_limits.md) | [Русский](08_properties_and_limits.ru.md) | [Čeština](08_properties_and_limits.cs.md)
-
 [Contents](README.md) | [← 07. Task and training](07_task_and_training.md) | Appendices: [AA. A history of GCN](AA_gcn_history.md), [AB. GCN on the example graph](AB_gcn_on_example.md)
 
 ## Why this part

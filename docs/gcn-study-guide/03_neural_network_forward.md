@@ -1,7 +1,5 @@
 # 03. Neural network: the forward pass
 
-[English](03_neural_network_forward.md) | [Русский](03_neural_network_forward.ru.md) | [Čeština](03_neural_network_forward.cs.md)
-
 [Contents](README.md) | [← 02. A graph and its matrices](02_graphs_and_matrices.md) | [04. The GCN layer as message passing →](04_message_passing.md)
 
 ## Why this part

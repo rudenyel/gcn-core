@@ -1,7 +1,5 @@
 # Appendix AA. A history of GCN
 
-[English](AA_gcn_history.md) | [Русский](AA_gcn_history.ru.md) | [Čeština](AA_gcn_history.cs.md)
-
 [Contents](README.md) | [01. Course map](01_linear_algebra.md) | [06. Deriving the GCN formula](06_gcn_derivation.md) | [07. Task and training](07_task_and_training.md)
 
 ## Why this appendix

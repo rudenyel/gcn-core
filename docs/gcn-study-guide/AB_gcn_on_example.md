@@ -1,7 +1,5 @@
 # Appendix AB. How GCN works on the stage 03 example graph
 
-[English](AB_gcn_on_example.md) | [Русский](AB_gcn_on_example.ru.md) | [Čeština](AB_gcn_on_example.cs.md)
-
 [Contents](README.md) | [01. Course map](01_linear_algebra.md) | [04. The GCN layer as message passing](04_message_passing.md) | [AA. A history of GCN](AA_gcn_history.md)
 
 ## Why this appendix

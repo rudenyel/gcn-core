@@ -1,7 +1,5 @@
 # 02. A graph and its matrices
 
-[English](02_graphs_and_matrices.md) | [Русский](02_graphs_and_matrices.ru.md) | [Čeština](02_graphs_and_matrices.cs.md)
-
 [Contents](README.md) | [← 01. Linear algebra](01_linear_algebra.md) | [03. Neural network: the forward pass →](03_neural_network_forward.md)
 
 ## Why this part

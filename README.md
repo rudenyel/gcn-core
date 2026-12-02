@@ -9,6 +9,8 @@ The project aims to implement a graph convolutional network (GCN, Kipf & Welling
 
 PyTorch Geometric is used to load the datasets and as a reference implementation for checking the custom GCN layer.
 
+This `main` branch contains the notebooks of all stages and the English documentation. Each stage folder holds the notebook of the stage and its study guide (`README.md`).
+
 ## Completed stages
 
 ### 01 – Cora data overview

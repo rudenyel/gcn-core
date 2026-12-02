@@ -1,7 +1,5 @@
 # 07. The GCN task and training
 
-[English](07_task_and_training.md) | [Русский](07_task_and_training.ru.md) | [Čeština](07_task_and_training.cs.md)
-
 [Contents](README.md) | [← 06. Deriving the GCN formula](06_gcn_derivation.md) | [08. Properties and limitations of GCN →](08_properties_and_limits.md)
 
 ## Why this part
