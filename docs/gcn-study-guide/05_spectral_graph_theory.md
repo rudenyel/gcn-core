@@ -210,7 +210,7 @@ A GCN layer is one discrete step of a similar smoothing. If it is repeated many 
 ## 11. Why this matters for machine learning
 
 - **Smoothness of labels.** In a homophilous graph the indicator signals of the classes (section 1) are low-frequency. Low-pass filtering of the features brings them closer to the labels and suppresses noise.
-- **Laplacian regularization.** Before GCN, semi-supervised learning on graphs often added a penalty $f^\top Lf$ for non-smooth predictions to the loss function (for several output channels – $\operatorname{tr}(F^\top LF)$, part 07).
+- **Laplacian regularization.** Before GCN, semi-supervised learning on graphs often added a penalty $f^\top Lf$ for non-smooth predictions to the loss function (for several output channels – $\mathrm{tr}(F^\top LF)$, part 07).
 - **Spectral clustering** uses the first eigenvectors of $L$ as node coordinates.
 - **Positional encodings.** In graph transformers the eigenvectors of the Laplacian are used as "coordinates" of the nodes (part 08).
 

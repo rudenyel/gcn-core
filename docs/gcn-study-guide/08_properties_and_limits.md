@@ -121,7 +121,7 @@ Two graphs on 6 nodes: two separate triangles and one cycle of six nodes. Every 
 ## 4. Scalability
 
 - **Full-batch training**: every step requires the whole $S$ and the representations of all nodes at each layer. For Cora this is a trifle; for graphs with millions of nodes it does not fit into GPU memory.
-- **Neighbourhood explosion**: when training on mini-batches of nodes, $L$ layers require the whole $L$-neighbourhood of each node in the batch, and it grows roughly as (mean degree)$^L$.
+- **Neighbourhood explosion**: when training on mini-batches of nodes, $L$ layers require the whole $L$-neighbourhood of each node in the batch, and it grows roughly as (mean degree)$`^L`$.
 
 Approaches: **neighbour sampling** (GraphSAGE – a fixed number of random neighbours at each level), **partitioning the graph into clusters** (Cluster-GCN), **subgraph sampling** (GraphSAINT), **precomputing** the propagation (SGC: $S^KX$ is computed once in advance).
 
@@ -197,7 +197,7 @@ Some of the claims of this part can be checked on Planetoid with a small experim
 5. New colour of a node = hash(its own colour, the multiset of the neighbours' colours).
 6. If 1-WL has given two nodes the same colours, their rooted neighbourhood trees are identical, and any message-passing GNN will compute identical representations for them.
 7. Both graphs are 2-regular; with identical features $S\mathbf 1=\mathbf 1$, and all nodes have identical inputs at every layer.
-8. The growth of the number of nodes needed to compute the output of one node, roughly as (mean degree)$^L$ with the number of layers $L$.
+8. The growth of the number of nodes needed to compute the output of one node, roughly as (mean degree)$`^L`$ with the number of layers $L$.
 9. Oversmoothing is the loss of differences between node representations under repeated propagation. In the linear model $S^kX$ the limiting rows within a component are determined by its common vector and the factor $\sqrt{\widetilde d_v}$; when the common vector is nonzero, they coincide in direction but not necessarily in value. Over-squashing is the compression of information from a large neighbourhood into a representation of fixed dimension, especially when it passes through bottlenecks of the graph. These are different mechanisms; a drop in accuracy by itself proves neither of them.
 10. A comparison of GCN with an MLP on the same features and split, with hyperparameters tuned for both models.
 11. All of them use the spectrum of the Laplacian more flexibly than GCN: they learn the shape of the filter or use the eigenvectors as node coordinates.

@@ -20,7 +20,7 @@ An undirected graph of $N$ nodes can be written as an **adjacency matrix** $A$ o
 
 If $A$ is multiplied by the feature matrix $X$, row $v$ of the result is the sum of the features of the neighbours of node $v$, but without the node's own features. The layer therefore adds one **self-loop** to each node: $\widetilde{A} = A + I$, where $I$ is the identity matrix. This is an operation of the model, not a correction of the data: in stages 01–02 the absence of self-loops was a property of the loaded graph, whereas here self-loops are introduced deliberately, exactly one per node.
 
-The **degree** including the self-loop is $\widetilde{d}_v = \sum_u \widetilde{A}_{vu}$, that is, the number of neighbours plus one. An isolated node has $\widetilde{d}_v = 1$, not 0. This matters for the normalization: without self-loops the degree of an isolated node would be zero, and the coefficient $1/\sqrt{d_v}$ would be undefined.
+The **degree** including the self-loop is $`\widetilde{d}_v = \sum_u \widetilde{A}_{vu}`$, that is, the number of neighbours plus one. An isolated node has $\widetilde{d}_v = 1$, not 0. This matters for the normalization: without self-loops the degree of an isolated node would be zero, and the coefficient $1/\sqrt{d_v}$ would be undefined.
 
 ### Why the normalization is symmetric
 
@@ -195,7 +195,7 @@ $$
 z_1 = \tfrac14 h_1 + \tfrac{1}{\sqrt 8} (h_0 + h_2 + h_3),\qquad z_4 = h_4,
 $$
 
-where $h_u = (XW)_u$. The rows $h_u$ are computed one at a time as $\sum_k X_{uk}W_{k\cdot}$, without any matrix of the graph. The hand-computed result $z_1 = (-0.0739,\ 0.2327)$ and $z_4 = h_4 = (0.4107,\ -0.7704)$ coincides with the output of the layer. This check is the most transparent one: it shows which neighbours enter the row and with which weights.
+where $`h_u = (XW)_u`$. The rows $h_u$ are computed one at a time as $`\sum_k X_{uk}W_{k\cdot}`$, without any matrix of the graph. The hand-computed result $z_1 = (-0.0739,\ 0.2327)$ and $z_4 = h_4 = (0.4107,\ -0.7704)$ coincides with the output of the layer. This check is the most transparent one: it shows which neighbours enter the row and with which weights.
 
 ### 5.2 C2 – full outputs: own layer, dense formula, PyG
 

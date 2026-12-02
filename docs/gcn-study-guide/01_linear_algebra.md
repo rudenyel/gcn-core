@@ -49,9 +49,11 @@ The inner dimensions must match ($n$), the outer ones give the size of the resul
 
 1. **Entry by entry**: $C_{ij}$ is the dot product of row $i$ of matrix $A$ and column $j$ of matrix $B$.
 2. **By rows**: row $i$ of the result is a linear combination of the **rows** of $B$ with coefficients from row $i$ of matrix $A$:
-   ```math
-   C_i=\sum_k A_{ik} B_k .
-   ```
+
+```math
+C_i=\sum_k A_{ik} B_k .
+```
+
 3. **By columns**: column $j$ of the result is a linear combination of the **columns** of $A$ with coefficients from column $j$ of matrix $B$.
 
 For GCN the second way is the important one. In the expression $SH$, row $v$ of the result equals $\sum_u S_{vu} H_u$: node $v$ collects the rows of other nodes with weights $S_{vu}$. If $S_{vu}=0$, node $u$ does not take part. All of the "graph nature" of the layer lies in which $S_{vu}$ are nonzero.
@@ -74,7 +76,7 @@ By rows: the first row of the result $=1\cdot(3,0)+2\cdot(1,4)=(5,8)$.
 
 ## 3. Transposition and symmetric matrices
 
-**Transposition** swaps rows and columns: $(M^\top)_{ij}=M_{ji}$. The rule for a product:
+**Transposition** swaps rows and columns: $`(M^\top)_{ij}=M_{ji}`$. The rule for a product:
 
 ```math
 (AB)^\top=B^\top A^\top
@@ -140,7 +142,19 @@ M=\begin{pmatrix}2&1\\1&2\end{pmatrix}.
 - $u_1=\tfrac{1}{\sqrt2}(1,1)^\top$: $Mu_1=\tfrac{1}{\sqrt2}(3,3)^\top=3u_1$, so $\lambda_1=3$.
 - $u_2=\tfrac{1}{\sqrt2}(1,-1)^\top$: $Mu_2=\tfrac{1}{\sqrt2}(1,-1)^\top=1\cdot u_2$, so $\lambda_2=1$.
 
-The direction "both are equal" is amplified 3 times, the direction "they are opposite" is preserved. For a graph of two connected nodes with adjacency matrix $A=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ this is $M=A+2I$: the value at the node itself with weight 2 plus the value of the neighbour. (For comparison, $A+I=\begin{pmatrix}1&1\\1&1\end{pmatrix}$ has eigenvalues 2 and 0.) An agreeing signal is amplified more than a disagreeing one. This is the first hint that graph operations work as a filter that smooths the signal.
+The direction "both are equal" is amplified 3 times, the direction "they are opposite" is preserved. For a graph of two connected nodes with adjacency matrix
+
+```math
+A=\begin{pmatrix}0&1\\1&0\end{pmatrix}
+```
+
+this is $M=A+2I$: the value at the node itself with weight 2 plus the value of the neighbour. For comparison,
+
+```math
+A+I=\begin{pmatrix}1&1\\1&1\end{pmatrix}
+```
+
+has eigenvalues 2 and 0. An agreeing signal is amplified more than a disagreeing one. This is the first hint that graph operations work as a filter that smooths the signal.
 
 Eigenvalues are found from the equation $\det(M-\lambda I)=0$ (the characteristic polynomial); for matrices larger than $3\times3$ they are computed numerically (`numpy.linalg.eigh`, `torch.linalg.eigh`).
 

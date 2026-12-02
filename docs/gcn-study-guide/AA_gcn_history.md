@@ -73,7 +73,7 @@ The key identity (part 01, section 7):
 U p(\Lambda) U^\top=p(L).
 ```
 
-If the filter is a polynomial of degree $K$ in the eigenvalue, it can be applied **without computing $U$**: it is enough to multiply the signal by the sparse $L$ $K$ times. Hammond et al. proposed using Chebyshev polynomials – they are numerically stable on the interval $[-1,1]$. Defferrard et al. built on this the convolutional network **ChebNet** with fast localized filters. The cost dropped from $N^2$–$N^3$ to the order of $K\lvert E\rvert$, and the filter became $K$-local.
+If the filter is a polynomial of degree $K$ in the eigenvalue, it can be applied **without computing $U$**: it is enough to multiply the signal by the sparse $L$ $K$ times. Hammond et al. proposed using Chebyshev polynomials – they are numerically stable on the interval $[-1,1]$. Defferrard et al. built on this the convolutional network **ChebNet** with fast localized filters. The cost dropped from $`N^2`$–$`N^3`$ to the order of $K\lvert E\rvert$, and the filter became $K$-local.
 
 **This is exactly where the graph stopped requiring dense matrices.**
 
@@ -127,7 +127,7 @@ The computational breakthrough – the move from eigenvectors to polynomials of 
 **The starting point.** Before GCN, the graph was usually used as a penalty for non-smooth predictions (Laplacian regularization, part 05):
 
 ```math
-\mathcal L=\mathcal L_0+\lambda \operatorname{tr}\!\left(F^\top LF\right),\qquad F=f(X).
+\mathcal L=\mathcal L_0+\lambda \mathrm{tr}\!\left(F^\top LF\right),\qquad F=f(X).
 ```
 
 (The paper writes $f(X)^\top\Delta f(X)$; for several output channels the scalar penalty is the trace of this matrix, part 07, section 3.1.)

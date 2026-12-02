@@ -24,7 +24,7 @@ h_{\cdot,1}=(-1.2983;\ 1.8983;\ 1.1499;\ -1.4028;\ 0.4107).
 
 ### 2.1 Attempt 1: the sum of neighbours $AH$
 
-$(AH)_v=\sum_{u\in\mathcal N(v)}h_u$. Two problems:
+$`(AH)_v=\sum_{u\in\mathcal N(v)}h_u`$. Two problems:
 
 - the node's own features are lost, and an isolated node gets zero;
 - the scale depends on the number of neighbours: a node with 168 neighbours gets a sum of 168 terms, a node with one neighbour a sum of one.

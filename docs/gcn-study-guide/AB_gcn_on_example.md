@@ -294,9 +294,11 @@ During aggregation a node receives the **features** of its neighbours, not their
 By associativity $S(XW)=(SX)W$, so the layer can be read in two steps:
 
 1. $SX$ – aggregation of the original features:
-   ```math
-   (SX)_v=\frac{1}{\widetilde d_v}X_v+\sum_{u\in\mathcal N(v)}\frac{1}{\sqrt{\widetilde d_v\widetilde d_u}}X_u ;
-   ```
+
+```math
+(SX)_v=\frac{1}{\widetilde d_v}X_v+\sum_{u\in\mathcal N(v)}\frac{1}{\sqrt{\widetilde d_v\widetilde d_u}}X_u ;
+```
+
 2. multiplication by $W$ – mapping the aggregated features to the output ones.
 
 For Cora the row $(SX)_v$ is the words of the paper itself plus the words of the papers it cites and that cite it, each with a weight from $S$. If a paper has few words or they are ambiguous, the neighbours' words complement the description.

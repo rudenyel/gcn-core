@@ -52,7 +52,7 @@ The classical approach (Kipf and Welling, equation 1): train an ordinary classif
 If $F=f(X)$ is an $N\times K$ matrix with $K$ output channels, then $F^\top LF$ is a $K\times K$ matrix, and the scalar penalty is its trace:
 
 ```math
-\operatorname{tr}\!\left(F^\top LF\right)=\frac12\sum_{i,j}A_{ij} \lVert F_i-F_j\rVert^2,
+\mathrm{tr}\!\left(F^\top LF\right)=\frac12\sum_{i,j}A_{ij} \lVert F_i-F_j\rVert^2,
 ```
 
 where the factor $\tfrac12$ accounts for each pair of nodes entering the sum twice. In the paper this is written as $f(X)^\top\Delta f(X)$ without the trace and without the factor. For one channel this is exactly the quadratic form of the Laplacian from part 05. Limitation: it is assumed that an edge means **only** similarity, and the model $f$ itself does not see the graph.

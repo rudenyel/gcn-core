@@ -18,7 +18,7 @@ In Cora a node is a scientific paper and an edge is a citation of one paper by a
 
 | Kind | What it means | In the project |
 |---|---|---|
-| **undirected** | the link $u$–$v$ is symmetric | yes |
+| **undirected** | the link $`u`$–$`v`$ is symmetric | yes |
 | **directed** | an edge $u\to v$ does not imply $v\to u$ | rejected by the layer contract |
 | **weighted** | an edge has a numerical weight | not supported |
 | **simple** | no self-loops and no repeated edges | yes |
@@ -109,13 +109,13 @@ Multiplication by $A$ replaces the value at each node with the sum of the neighb
 (\widetilde Ax)_v=x_v+\sum_{u\in\mathcal N(v)}x_u .
 ```
 
-For a feature matrix $X$ the same thing happens to every row as a whole: $(AX)_v=\sum_{u\in\mathcal N(v)}X_u$.
+For a feature matrix $X$ the same thing happens to every row as a whole: $`(AX)_v=\sum_{u\in\mathcal N(v)}X_u`$.
 
 ## 6. Powers of the adjacency matrix and walks
 
 **Claim.** $(A^k)_{vu}$ equals the number of walks of length $k$ from $u$ to $v$.
 
-Why: $(A^2)_{vu}=\sum_wA_{vw}A_{wu}$, and a term equals 1 exactly when there is a step $u\to w$ and a step $w\to v$. Then by induction.
+Why: $`(A^2)_{vu}=\sum_wA_{vw}A_{wu}`$, and a term equals 1 exactly when there is a step $u\to w$ and a step $w\to v$. Then by induction.
 
 For C1:
 
@@ -194,7 +194,7 @@ The graph defines $A$, the features define $X\in\mathbb R^{N\times F}$, the labe
 3. What is the sum of row $v$ of the matrix $\widetilde A$?
 4. What does $(A^2)_{02}=1$ mean in graph C1?
 5. Which nodes are in the 2-neighbourhood of node 4 in graph C1?
-6. Why is $(\widetilde A^2)_{01}\ne0$ even though $(A^2)_{01}=0$?
+6. Why is $`(\widetilde A^2)_{01}\ne0`$ even though $`(A^2)_{01}=0`$?
 7. Why is $D^{-1/2}$ not defined for an isolated node, while $\widetilde D^{-1/2}$ is?
 8. Is the triangle graph bipartite?
 9. How do you write a renumbering of nodes for the adjacency matrix and for the feature matrix?
@@ -206,7 +206,7 @@ The graph defines $A$, the features define $X\in\mathbb R^{N\times F}$, the labe
 3. $\widetilde d_v=d_v+1$.
 4. There is exactly one walk of length 2 from node 2 to node 0 – through the centre 1.
 5. Only node 4 itself: it has no neighbours.
-6. $(\widetilde A^2)_{01}=\sum_w\widetilde A_{0w}\widetilde A_{w1}$ includes walks with a self-loop, for example $1\to1\to0$ and $1\to0\to0$.
+6. $`(\widetilde A^2)_{01}=\sum_w\widetilde A_{0w}\widetilde A_{w1}`$ includes walks with a self-loop, for example $1\to1\to0$ and $1\to0\to0$.
 7. $d=0$ gives a division by zero; after adding a self-loop $\widetilde d=1$.
 8. No: it contains a cycle of odd length 3, and its nodes cannot be split into two groups.
 9. $A'=PAP^\top$, $X'=PX$.
