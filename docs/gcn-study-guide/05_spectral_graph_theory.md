@@ -75,7 +75,7 @@ $L$ is symmetric, so (part 01) $L=U\Lambda U^\top$ with real $0\le\lambda_1\le\l
 
 **Property 2.** The number of zero eigenvalues equals the number of connected components. Why: $f^\top Lf=0$ exactly when $f_u=f_v$ on every edge, that is, $f$ is constant on each component. There are as many such independent vectors as there are components.
 
-For C1 the spectrum of $L$ is $\{0, 0, 1, 1, 4\}$: two zeros – two components ($\{0,1,2,3\}$ and $\{4\}$).
+For C1 the spectrum of $L$ is $`\{0, 0, 1, 1, 4\}`$: two zeros – two components ($`\{0,1,2,3\}`$ and $`\{4\}`$).
 
 ## 5. Eigenvectors as frequencies
 
@@ -104,7 +104,7 @@ On a **cycle** of $N$ nodes, the eigenvectors of the Laplacian are the sines and
 
 ### 5.3 The Fiedler vector
 
-The eigenvector $u_2$ (the smallest nonzero $\lambda$ of a connected graph) is called the **Fiedler vector**. Its signs split the graph into two "natural" parts: for P4 – $\{0,1\}$ and $\{2,3\}$. Spectral clustering is built on this.
+The eigenvector $u_2$ (the smallest nonzero $\lambda$ of a connected graph) is called the **Fiedler vector**. Its signs split the graph into two "natural" parts: for P4 – $`\{0,1\}`$ and $`\{2,3\}`$. Spectral clustering is built on this.
 
 ## 6. The graph Fourier transform
 
@@ -165,11 +165,11 @@ The ordinary $L$ depends on the scale of the degrees: a hub has large diagonal e
 
 Properties of $L_{\mathrm{sym}}$:
 
-- a quadratic form with normalized differences: $f^\top L_{\mathrm{sym}}f=\sum_{\{u,v\}\in E}\left(\dfrac{f_u}{\sqrt{d_u}}-\dfrac{f_v}{\sqrt{d_v}}\right)^2$;
+- a quadratic form with normalized differences: $`f^\top L_{\mathrm{sym}}f=\sum_{\{u,v\}\in E}\left(\dfrac{f_u}{\sqrt{d_u}}-\dfrac{f_v}{\sqrt{d_v}}\right)^2`$;
 - the eigenvalue 0 with eigenvector $D^{1/2}\mathbf 1$ (not constant, but proportional to $\sqrt{d_v}$);
 - the eigenvalue 2 is present if and only if the graph has a bipartite component (with at least one edge).
 
-For an isolated node $D^{-1/2}$ is not defined, and different authors use different conventions. So we take the example for the star component $\{0,1,2,3\}$ of graph C1: the spectrum of $L_{\mathrm{sym}}$ is $\{0, 1, 1, 2\}$. The 2 appears because the star is bipartite (part 02).
+For an isolated node $D^{-1/2}$ is not defined, and different authors use different conventions. So we take the example for the star component $`\{0,1,2,3\}`$ of graph C1: the spectrum of $L_{\mathrm{sym}}$ is $`\{0, 1, 1, 2\}`$. The 2 appears because the star is bipartite (part 02).
 
 ## 9. The Laplacian of the graph with self-loops – what GCN uses
 

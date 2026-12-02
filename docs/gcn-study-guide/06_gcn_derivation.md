@@ -150,7 +150,7 @@ This is already a **low-pass filter**: the frequency $\lambda=0$ is multiplied b
 
 The eigenvalues of the operator $I+D^{-1/2}AD^{-1/2}$ lie in $[0,2]$. When it is applied repeatedly in a deep network, components with eigenvalue close to 2 are multiplied by $2^k$, and those close to 0 tend to zero. Values and gradients explode or vanish; training becomes numerically unstable.
 
-On the star component of graph C1 the spectrum of this operator is $\{0,1,1,2\}$, and the spectral norm of its $k$-th power equals $2^k$:
+On the star component of graph C1 the spectrum of this operator is $`\{0,1,1,2\}`$, and the spectral norm of its $k$-th power equals $2^k$:
 
 | $k$ | 1 | 5 | 10 |
 |---|---|---|---|
@@ -176,7 +176,7 @@ Important: these are **different matrices**, not two ways of writing the same on
 $S=I-\widetilde L_{\mathrm{sym}}$, where $\widetilde L_{\mathrm{sym}}$ is the normalized Laplacian of the graph with self-loops. Its spectrum lies in $[0,2)$: the value 2 is possible only for a bipartite component, and a graph with self-loops is never bipartite (part 05). Consequently:
 
 - the spectrum of $S$ lies in $(-1,1]$, the spectral radius equals 1, and repeated multiplication **by $S$ itself** does not blow up the values;
-- for C1 the spectrum of $S$ is $\{1,1,0.5,0.5,-0.25\}$;
+- for C1 the spectrum of $S$ is $`\{1,1,0.5,0.5,-0.25\}`$;
 - all degrees are $\ge1$, and isolated nodes are handled without special cases ($S_{vv}=1$).
 
 Wu et al. (2019, SGC) additionally showed that adding self-loops **shrinks** the largest eigenvalue of the normalized Laplacian. Therefore $S$ works as a "cleaner" low-pass filter: the negative part of the response becomes smaller in modulus.

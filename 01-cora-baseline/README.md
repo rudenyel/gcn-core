@@ -286,9 +286,9 @@ On the artificial path `a – b – c`, let `a` be train, `b` outside and `c` te
 
 For context, aggregation can be written as
 
-$$
+```math
 h'_v=\sigma\!\left(\sum_{u\in\mathcal N(v)\cup\{v\}}\alpha_{vu}h_uW\right).
-$$
+```
 
 Here $h_u$ is the current representation of a node, $W$ the shared trainable weights, $\alpha_{vu}$ the coefficients of the neighbours' contributions, and $\sigma$ a nonlinear transformation. This is a general textbook form of a local layer that includes the node's own contribution. In the standard symmetric GCN normalization, the coefficient for a linked pair is $1/\sqrt{\widetilde d_v\widetilde d_u}$, where the degrees $\widetilde d$ account for the added self-connections. Therefore the result in general does not coincide with a plain average. This connection to local aggregation is described by [Kipf and Welling](https://arxiv.org/abs/1609.02907). The notebook examines the available features and links without computing this layer.
 

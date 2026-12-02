@@ -118,7 +118,7 @@ For a binary bag-of-words, a row such as `[0, 1, 1, 0]` means the presence of tw
 
 The description of the CiteSeer release links the construction of the 3703-position vocabulary to stemming, stop-word removal and filtering by document frequency. Stemming merges some word forms by their stem, the stop list excludes selected words, and document frequency counts the documents with at least one occurrence of a word. This is the preparation history of the original features; in the notebook the finished matrix is read without repeating these operations. The threshold of ten documents from the release description is not checked here by a separate examination of the columns.
 
-The density of the matrix is defined as $\mathrm{nnz}(X)/(N F)$: the number of non-zero cells divided by the number of all cells. The mean number of active features per node equals $\mathrm{nnz}(X)/N$, so the density equals this mean divided by $F$. For CiteSeer it is about $31.6/3703\approx0.85\%$, for Cora $18.2/1433\approx1.27\%$. Thus more active positions per paper can go together with a lower density of the whole matrix because of a larger vocabulary.
+The density of the matrix is defined as $\mathrm{nnz}(X)/(N F)$: the number of non-zero cells divided by the number of all cells. The mean number of active features per node equals $\mathrm{nnz}(X)/N$, so the density equals this mean divided by $F$. For CiteSeer it is about $`31.6/3703\approx0.85\%`$, for Cora $`18.2/1433\approx1.27\%`$. Thus more active positions per paper can go together with a lower density of the whole matrix because of a larger vocabulary.
 
 ### 5.3 Category IDs and the placeholder-label caveat
 
@@ -130,7 +130,7 @@ The usual reading of the abbreviations is AI as artificial intelligence, ML as m
 
 Here it is useful to distinguish the distribution of `y` codes from the distribution of genuine annotations. The number 264 and the share of 7.9% correctly describe the positions with code 0 among 3327 nodes, but fifteen of them are placeholders. Among the 3312 supplied annotations, AI has 249 papers, about 7.5%. Different denominators answer different questions. The notebook keeps all 3327 nodes and shows the placeholders separately; this caveat does not propose removing them from the graph.
 
-In train, every class has the share $20/120=16.7\%$. For AI this is more than its share among genuine annotations, for DB it is less. Such a difference describes distributions, but does not establish the sign of a model's error. In the frequency figure, the hatching of the placeholder segment does not denote a separate seventh class: there are still six target categories.
+In train, every class has the share $`20/120=16.7\%`$. For AI this is more than its share among genuine annotations, for DB it is less. Such a difference describes distributions, but does not establish the sign of a model's error. In the frequency figure, the hatching of the placeholder segment does not denote a separate seventh class: there are still six target categories.
 
 ### 5.4 Public split and training labels
 
@@ -250,7 +250,7 @@ Train occupies 0–59, validation 60–559, test 18717–19716: 60, 500 and 1000
 
 The outside nodes remain part of the transductive graph. Their features and links take part in computations without their labels being included in optimization or in evaluation on the public masks. The availability of all labels in `y` for describing the data is kept separate from their permitted use during training.
 
-The training fraction is given by the formula $20C/N$, where $C$ is the number of classes and $N$ the number of nodes. For Cora this is $140/2708\approx5.2\%$, for CiteSeer $120/3327\approx3.6\%$, for PubMed $60/19717\approx0.3\%$. The common rule of "twenty per class" does not mean the same total label budget or the same fraction of labelled objects. A comparison by percentage alone is also incomplete: the absolute number of training examples matters too.
+The training fraction is given by the formula $20C/N$, where $C$ is the number of classes and $N$ the number of nodes. For Cora this is $`140/2708\approx5.2\%`$, for CiteSeer $`120/3327\approx3.6\%`$, for PubMed $`60/19717\approx0.3\%`$. The common rule of "twenty per class" does not mean the same total label budget or the same fraction of labelled objects. A comparison by percentage alone is also incomplete: the absolute number of training examples matters too.
 
 Equal validation and test sizes also cover different fractions of the graph. A thousand test nodes are about 36.9% of Cora, 30.1% of CiteSeer and 5.1% of PubMed. These percentages say nothing about model quality, but they help to read the split: test is a selected set of evaluated nodes, not the whole part of the graph left after train. In PubMed, most nodes lie outside the evaluation masks while keeping their structural role.
 

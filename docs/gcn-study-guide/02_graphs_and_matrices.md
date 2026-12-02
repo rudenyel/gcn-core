@@ -42,7 +42,7 @@ $N=5$, edges $(0,1)$, $(1,2)$, $(1,3)$. Node 1 is the centre (a "hub") with thre
 
 The **neighbours** of a node $v$ are the set $\mathcal N(v)$ of nodes connected to it by an edge. The **degree** $d_v=|\mathcal N(v)|$ is the number of neighbours.
 
-In C1: $\mathcal N(1)=\{0,2,3\}$, degrees $d=[1,3,1,1,0]$.
+In C1: $`\mathcal N(1)=\{0,2,3\}`$, degrees $d=[1,3,1,1,0]$.
 
 **Handshake lemma**: $\sum_vd_v=2\lvert E\rvert$, because each undirected edge contributes one to each of its two endpoints. In C1: $1+3+1+1+0=6=2\cdot3$.
 
@@ -52,15 +52,15 @@ An **isolated node** is a node of degree 0. It has no neighbours but does have i
 
 A **walk** of length $k$ is a sequence of nodes $v_0,v_1,\dots,v_k$ in which consecutive nodes are connected by edges; nodes may repeat. A **path** is a walk without repeated nodes. The **distance** $\mathrm{dist}(u,v)$ is the length of a shortest path.
 
-The **$k$-neighbourhood** of a node $v$ is all nodes at distance at most $k$. In C1 the 1-neighbourhood of node 0 is $\{0,1\}$, the 2-neighbourhood is $\{0,1,2,3\}$.
+The **$k$-neighbourhood** of a node $v$ is all nodes at distance at most $k$. In C1 the 1-neighbourhood of node 0 is $`\{0,1\}`$, the 2-neighbourhood is $`\{0,1,2,3\}`$.
 
-A graph is **connected** if there is a path between any two nodes. The maximal connected parts of a graph are called **connected components**. C1 has two components: $\{0,1,2,3\}$ and $\{4\}$. An isolated node is a separate component of one node.
+A graph is **connected** if there is a path between any two nodes. The maximal connected parts of a graph are called **connected components**. C1 has two components: $`\{0,1,2,3\}`$ and $`\{4\}`$. An isolated node is a separate component of one node.
 
 Information in GCN is passed only along edges, so nodes of different components never affect each other's outputs in the forward pass (check C6).
 
 ## 4. Adjacency matrix
 
-The **adjacency matrix** $A\in\{0,1\}^{N\times N}$:
+The **adjacency matrix** $`A\in\{0,1\}^{N\times N}`$:
 
 ```math
 A_{vu}=\begin{cases}1,&\text{if }u\text{ and }v\text{ are connected},\\0,&\text{otherwise.}\end{cases}
@@ -152,7 +152,7 @@ Six columns – two directions for each of the three links. Column $(u,v)$ corre
 
 ## 8. Bipartite graphs
 
-A graph is **bipartite** if its nodes can be split into two groups so that every edge connects nodes from different groups. The component $\{0,1,2,3\}$ of graph C1 is bipartite: the groups are $\{1\}$ and $\{0,2,3\}$. A path is a bipartite graph too.
+A graph is **bipartite** if its nodes can be split into two groups so that every edge connects nodes from different groups. The component $`\{0,1,2,3\}`$ of graph C1 is bipartite: the groups are $`\{1\}`$ and $`\{0,2,3\}`$. A path is a bipartite graph too.
 
 In a bipartite graph a walk between nodes of the same group always has even length, and between different groups odd length. This is why $A^2$ for C1 has zeros in the positions of the edges. In part 05 bipartiteness will show up in the spectrum: the normalized Laplacian of a bipartite component has an eigenvalue of exactly 2. The self-loops of $A+I$ destroy bipartiteness – and this is one of the reasons why the renormalization trick improves the spectrum (part 06).
 

@@ -110,7 +110,7 @@ This is the same "neighbour aggregation + update" scheme as in message passing (
 
 - Any message-passing GNN distinguishes graphs **no better** than 1-WL.
 - Exactly the level of 1-WL is reached by a model with **injective** aggregation – a sum followed by an MLP: **GIN**, $h_v'=\mathrm{MLP}\big((1+\varepsilon)h_v+\sum_{u\in\mathcal N(v)}h_u\big)$.
-- Aggregations such as the mean or the maximum lose information about the multiset: for example, the mean does not distinguish the neighbours $\{a,b\}$ from $\{a,a,b,b\}$. The normalized sum of GCN is also not injective in general, so GCN is in general weaker than 1-WL.
+- Aggregations such as the mean or the maximum lose information about the multiset: for example, the mean does not distinguish the neighbours $`\{a,b\}`$ from $`\{a,a,b,b\}`$. The normalized sum of GCN is also not injective in general, so GCN is in general weaker than 1-WL.
 
 ### 3.3 An example where none of this helps
 

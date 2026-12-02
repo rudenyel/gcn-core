@@ -68,7 +68,7 @@ Five nodes, three edges: $(0,1)$, $(1,2)$, $(1,3)$. The graph is chosen so that 
 | nodes $N$ | 5 |
 | undirected edges | 3 |
 | columns of `edge_index` | 6 (each edge in both directions) |
-| connected components | 2: $\{0,1,2,3\}$ and $\{4\}$ |
+| connected components | 2: $`\{0,1,2,3\}`$ and $`\{4\}`$ |
 | input features $F_{\mathrm{in}}$ | 3 |
 | output features $F_{\mathrm{out}}$ | 2 |
 

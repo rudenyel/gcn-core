@@ -265,7 +265,7 @@ This is a comparison of one layer with equal weights, not of trained models. It 
 
 ### 7.2 C6 – disconnected graph
 
-The five-node graph has the components $\{0, 1\}$, $\{2, 3\}$ and $\{4\}$. The largest index in `edge_index` is 3, so a number of nodes inferred from the edges would be 4, and node 4 would be lost. Here $N = 5$ is set explicitly.
+The five-node graph has the components $`\{0, 1\}`$, $`\{2, 3\}`$ and $`\{4\}`$. The largest index in `edge_index` is 3, so a number of nodes inferred from the edges would be 4, and node 4 would be lost. Here $N = 5$ is set explicitly.
 
 Changing $X$ only in the first component changes rows 0–1 by up to 0.88 and leaves rows 2–4 exactly as they were. The isolated node outputs $X_4W + b$. The output coincides with the dense reference and with PyG. This is the numerical form of a statement from stages 01–02: one layer passes information only along edges, and components do not influence each other. Rows 0 and 1 of the output are identical because, for a pair of nodes with equal degrees, $z_0 = z_1 = \tfrac12(h_0 + h_1) + b$; the same holds for rows 2 and 3.
 
