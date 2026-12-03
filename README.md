@@ -11,6 +11,8 @@ PyTorch Geometric is used to load the datasets and as a reference implementation
 
 This `main` branch contains the notebooks of all stages and the English documentation. Each stage folder holds the notebook of the stage and its study guide (`README.md`).
 
+Study guide: [GCN Study Guide: Foundations, Derivation, and Limitations](docs/gcn-study-guide/README.md).
+
 ## Completed stages
 
 ### 01 – Cora data overview
