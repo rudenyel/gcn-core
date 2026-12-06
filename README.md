@@ -2,7 +2,7 @@
 
 Graph convolutional networks for node classification: the contribution of graph structure and the effect of oversmoothing.
 
-The project aims to implement a graph convolutional network (GCN, Kipf & Welling, 2017) from scratch in PyTorch, using sparse matrix operations, and to study it on standard citation graphs (Cora, CiteSeer, PubMed):
+The project aims to implement a graph convolutional network (GCN, Kipf & Welling, 2017) from scratch in PyTorch, using sparse matrix operations, and to study it on standard citation graphs (Cora, CiteSeer, PubMed) and Roman-empire:
 
 - comparing the GCN with a multilayer perceptron (MLP) that sees only node features, to estimate the contribution of the graph structure;
 - studying how accuracy and the distinguishability of node representations change as the network gets deeper (oversmoothing).
@@ -39,6 +39,20 @@ Implement a custom GCN layer in PyTorch with sparse matrix operations and check 
 - Study guide: [The GCN layer: implementation and checks on small graphs](03-gcn-layer/README.md)
 - [Open in Colab](https://colab.research.google.com/drive/1FKgFk_neS68xgbTOaJ2efxwzKaGSD2R8)
 
+### 04 – Training a custom two-layer GCN on Cora, CiteSeer and PubMed
+
+Train a custom two-layer GCN on the three Planetoid graphs with five seeds per graph. Select checkpoints only by validation cross-entropy and evaluate test accuracy once per run after restoring the selected checkpoint.
+
+- Notebook: [GCN training](04-gcn-training/04_gcn_training.ipynb)
+- Study guide: [Training a two-layer GCN](04-gcn-training/README.md)
+
+### 05 – Roman-empire and the three Planetoid graphs
+
+Describe the raw features, graph structure, official splits, homophily and class matrix of Roman-empire alongside the three Planetoid graphs. No model is trained or evaluated in this stage.
+
+- Notebook: [Roman-empire overview](05-roman-overview/05_roman_overview.ipynb)
+- Study guide: [Roman-empire data overview](05-roman-overview/README.md)
+
 ## Running in Google Colab
 
 Google Colab is the main way to run the notebooks of all stages; a CPU runtime is sufficient. Each notebook installs what it needs in its first cells.
@@ -46,6 +60,8 @@ Google Colab is the main way to run the notebooks of all stages; a CPU runtime i
 1. Open the Colab link of the stage.
 2. Choose **File → Save a copy in Drive** to work in your own copy.
 3. Choose **Runtime → Run all** to run all cells from top to bottom.
+
+Stages without a Colab link (04 and 05) are run from the downloaded notebook: download the notebook file from the **Notebook** link of the stage, choose **File → Upload notebook** in Colab and select the downloaded file, select a CPU runtime under **Runtime → Change runtime type**, and then choose **Runtime → Run all**.
 
 ## Running locally (optional)
 
@@ -62,4 +78,6 @@ Google Colab is the main way to run the notebooks of all stages; a CPU runtime i
 4. Select the kernel of the project environment `.venv`.
 5. Run all cells.
 
-Stages 01 and 02 download the datasets on the first run into `data/Planetoid`, relative to the working directory of the kernel. Stage 03 uses small artificial graphs and downloads no dataset.
+Stages 01, 02 and 04 read the Planetoid graphs; stage 05 reads the Planetoid graphs and Roman-empire, which it obtains through the PyG reader `HeterophilousGraphDataset`. Each reader downloads its missing files on the first run: stages 01 and 02 into `data/Planetoid`, relative to the working directory of the kernel; stage 04 into `data/Planetoid` and stage 05 into `data/Planetoid` and `data/HeterophilousGraphDataset`, below the project root. Stage 03 uses small artificial graphs and downloads no dataset.
+
+Running all cells of stage 04 performs 15 final training runs (three graphs with five seeds each); the saved Colab run of this stage took about 44.4 minutes on a CPU runtime, an observed time rather than a guarantee. Stage 05 is a data overview and trains no models.
