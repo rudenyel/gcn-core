@@ -1,0 +1,206 @@
+{
+  "format": "SHA-256 of the bytes of each array as returned by the PyG reader (NumPy copy, C order, little-endian CPU); masks as uint8, one byte per node",
+  "roman_pyg_data": {
+    "reader": "torch_geometric.datasets.HeterophilousGraphDataset",
+    "name": "Roman-empire",
+    "root": "data/HeterophilousGraphDataset",
+    "schema": {
+      "edge_index": {
+        "shape": [
+          2,
+          65854
+        ],
+        "dtype": "int64"
+      },
+      "test_mask": {
+        "shape": [
+          22662,
+          10
+        ],
+        "dtype": "bool"
+      },
+      "train_mask": {
+        "shape": [
+          22662,
+          10
+        ],
+        "dtype": "bool"
+      },
+      "val_mask": {
+        "shape": [
+          22662,
+          10
+        ],
+        "dtype": "bool"
+      },
+      "x": {
+        "shape": [
+          22662,
+          300
+        ],
+        "dtype": "float32"
+      },
+      "y": {
+        "shape": [
+          22662
+        ],
+        "dtype": "int64"
+      }
+    }
+  },
+  "graphs": {
+    "Cora": {
+      "features": {
+        "dtype": "float32",
+        "sha256": "f0faab5177bcc12f5688f042c8e0ed24ffb9baa8efc3ae7cde440d42524c9075"
+      },
+      "labels": {
+        "dtype": "int64",
+        "sha256": "d0018d7ffd314eb25a4904973f2c7eb1b7be135d668de42d453714724f8e9d03"
+      },
+      "edge_index_pyg": {
+        "layout": "edge_index (2, E), int64",
+        "shape": [
+          2,
+          10556
+        ],
+        "dtype": "int64",
+        "sha256": "299cb541efef8bc7bdf70e07e44b206c5ce6419ab16e878cb585acd5a695b459"
+      },
+      "unique_pairs_u_lt_v_int64": "984d1acd897d46164276706e84b170c8f9fbdc30079c74596f4368c31c9c46df",
+      "masks": {
+        "public": {
+          "train": "b211325c561d6f73f978a4b0f3d44571c58eb70ca55a2aa27b9d4988344476c1",
+          "val": "96c8f5dc197fc3c014b3d655f1c28d0d276221e867ca01d64f74edb39cfb7173",
+          "test": "ec05c123cc125ff38ad3963cba5d85415a2e7b125dc68064bbf65fb0661644e6"
+        }
+      }
+    },
+    "CiteSeer": {
+      "features": {
+        "dtype": "float32",
+        "sha256": "cb9a425333dd8d1ae650e0eb4f3d65b14920aa6d5f0d4efa56d60f18f8d8c600"
+      },
+      "labels": {
+        "dtype": "int64",
+        "sha256": "448f8c04e02516b2784cfd3c5d82049f84ea77d6ef94c65ee19f8ea8b792b0fa"
+      },
+      "edge_index_pyg": {
+        "layout": "edge_index (2, E), int64",
+        "shape": [
+          2,
+          9104
+        ],
+        "dtype": "int64",
+        "sha256": "0826c26dc48439ab46d52ca6998839846b8d67562bb25aab06b6fea1b01e020c"
+      },
+      "unique_pairs_u_lt_v_int64": "3eb3c7e0e78bdd366ddd9083f7383cb0ebe6abc1491753a4aa87d9cc77c5f062",
+      "masks": {
+        "public": {
+          "train": "8efce52f9800be63f1ac0858b52958bbdde930d20ce5a0b4e5431c13a7d16eab",
+          "val": "b11b25e3892ac2656e35555f2ea1ddcbccba18f2f1233baffbfdaacf3a7fda63",
+          "test": "e5f2dd697aa940453faf3ca12682f7ddb7da9a7b011e141672be2b230889b30a"
+        }
+      }
+    },
+    "PubMed": {
+      "features": {
+        "dtype": "float32",
+        "sha256": "4f1804517a3fab22c6ae1df7674c6a194acefcd242dc843930da79ce9ea6f681"
+      },
+      "labels": {
+        "dtype": "int64",
+        "sha256": "973a30d7c0567fe67fb9026058f1105859f87d44981b7b88992d648877d174c7"
+      },
+      "edge_index_pyg": {
+        "layout": "edge_index (2, E), int64",
+        "shape": [
+          2,
+          88648
+        ],
+        "dtype": "int64",
+        "sha256": "4a1b93271d624c9b351e972c975bad1662d1f2d58f3e85689cfc802c881fa1dd"
+      },
+      "unique_pairs_u_lt_v_int64": "e1b9b5c2f994938008a27942b0fdefbb07e232befd0a99301cb86a69391b1835",
+      "masks": {
+        "public": {
+          "train": "c212c436a88f7ca1f236f4e98a2ce1070e4a7e1bdf1d9f8e3899ee8d0aa8b429",
+          "val": "71f6cee77418b9ccab03e3c6a04a71f1fe0c07007ba3f006589bdda856de0b8b",
+          "test": "fd659d892af41768c740746a0ecccdb3984e5277939e9264588b5f6efb4d5385"
+        }
+      }
+    },
+    "Roman-empire": {
+      "features": {
+        "dtype": "float32",
+        "sha256": "01eb128241adc3b32c46de6dd9b73a8d9d7d7a317db467f52c01b9c6e1b456b5"
+      },
+      "labels": {
+        "dtype": "int64",
+        "sha256": "9be3c1257b4cfebeca26f57787166dfd3d76b5db7b0fc6376d82e14a8aa23e13"
+      },
+      "edge_index_pyg": {
+        "layout": "edge_index (2, E), int64",
+        "shape": [
+          2,
+          65854
+        ],
+        "dtype": "int64",
+        "sha256": "4b19ea96c5e8dd95b2ce23097c1792985a246dc3bde031f4b9610651670efef8"
+      },
+      "unique_pairs_u_lt_v_int64": "782cf67f2eb0680618c410ceb803a466d92276f168bed6261bc0f3a006f84f37",
+      "masks": {
+        "split_0": {
+          "train": "19ae266aed73c11a974045c3ec55fb2f423d5a644fddd6ef29e3c7aea2d847cc",
+          "val": "86c0d8a5413b51c99d6c6214b2c09b69520b00a507e44101ee2dcb4f8334ccdf",
+          "test": "f21398fa5deab64c4fee700fd6b1630d3058e97c96805d63a4d45d1de396efb1"
+        },
+        "split_1": {
+          "train": "9262fc7acb697b214d6607d02c5201606f5deaafeba71ed5a2b9a9c2cbefce90",
+          "val": "aa28e444e04783afca60111a812471e7cb33c7dbdc6caf966761bb7e9fca58e8",
+          "test": "1e4b02c4129acaf1eda8d7ba173968fe215dc8666ccc16f5ccb332bef5fc05cd"
+        },
+        "split_2": {
+          "train": "dae66875042d4d34f129f8c24f8db3c46adaf1cc12a77ec19e085a35ad371cde",
+          "val": "5de885cdecea3e46dffb85ae81ac84fe1da9ab2392f38f40d3e595110fa3d79e",
+          "test": "a25b9e8896df55c0a94081765cc5f8e7536a79b0fd556f315afdb8125a615614"
+        },
+        "split_3": {
+          "train": "0a42e74724bf8177dddba1e8afcb0d5429645b30100ae2eea6beb592c91384a8",
+          "val": "b3f2e0ad5f162dc80608437646c8c642cd8c624f4728184facd857bd208ca1f4",
+          "test": "0d3ec72698fae5aac80f488ac87c73bf55ee8a48f707c2a54cad0d89d468b4d7"
+        },
+        "split_4": {
+          "train": "af9ea751ba0f0e89917ef1d547ec1ee8a445d2c6aeeb309c5ce00aff012243b7",
+          "val": "4dbe4aeedff2d44833152a9ea8e7b0fc17660c4e3f6fd57d0a170287284e8ad1",
+          "test": "9b383e13a603a5cfd78a5e80ad527f6fb409181aa6ef90009a93c176387c421d"
+        },
+        "split_5": {
+          "train": "6031e027c1843e98d248f58583e62573fab682884cfb458eb9c4d06434a07165",
+          "val": "8a6d2613903a7b5a9ac3afa610a1a00b8b300cd5c0176a71a559489f10d86156",
+          "test": "a7458eb3d9b1af96739514045ab6f44dcb7fbc6d3810e8bda144d17b03358898"
+        },
+        "split_6": {
+          "train": "07c2c7403f12e20bdec33d6269dafeff480b65424f87b599ba27a38f9c798906",
+          "val": "abee86607028c583fbf065d2ef14271cc8059223c378901a0721a152639a21f4",
+          "test": "3140df972b20957b0b7935aa7aeb73bbc2bd1becc82bbb1593154c6598e6dbc1"
+        },
+        "split_7": {
+          "train": "eb9f8899929c17a2e4577ab9cf5ec76cd83a4bef3ee4dae049f13f182c9b7bf6",
+          "val": "145477f7a8043f03a34b9c6e7768f9c6ff6f8bd94f3518700d73d9505bb756ae",
+          "test": "351fb1adcbeb715653c5f9e1198a039fd9a1cb0e98b8d2a7d4a92bd72160731f"
+        },
+        "split_8": {
+          "train": "afaf0574bc53f4cb0023fc2a92f3764aeb6548a73bb4ba889981f6b01ce2db27",
+          "val": "95f9d6912b729f426697f471098f28b40be0f039b9d05169690f75d70880a391",
+          "test": "700cbff412860457d0336624214afa84c9861e14d3c5419934d2ab06e828b763"
+        },
+        "split_9": {
+          "train": "0c4141a296d4c5bb59d42768c930c0a7dda5ea3a11edfeb0cf99715888e55de6",
+          "val": "8d6c84c1dd4a5b9694eb9f8d76314d05a8799ac311ecd27c0ae38753dc1caf5c",
+          "test": "17984485f35bd4a3e886aefed5ec7392d2b75863e1a68da2498cb441b681800f"
+        }
+      }
+    }
+  }
+}

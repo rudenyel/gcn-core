@@ -1,8 +1,8 @@
-# Stage 04. Training the own two-layer GCN on Cora, CiteSeer and PubMed
+# Stage 04. Training a custom two-layer GCN on Cora, CiteSeer and PubMed
 
-This guide accompanies [04_gcn_training.ipynb](04_gcn_training.ipynb). The notebook is written in English and remains the main executable material; the guide explains the theory needed to read it and goes through all sections of the notebook in the same order. All numbers below come from a previous local run of this study with the same protocol on a CPU and from the files that run wrote to the outputs folder. The distributed notebook is saved without cell outputs; its source was checked against a saved run in Google Colab on a CPU runtime, which is compared with the local results at the end of section 9. In a new run the times and the last digits of the numbers can differ.
+This guide accompanies the notebook [04_gcn_training.ipynb](04_gcn_training.ipynb). The notebook is written in English and is the main executable material; the guide explains the theory needed to read it and goes through all sections of the notebook in the same order. The notebook was run in Google Colab on a CPU runtime and is saved together with its cell outputs; the folder [outputs](outputs) holds the files written by the same run. All numbers, tables and figures of this guide are taken from this saved run – from the cell outputs of the notebook and from the files in `outputs`. A new run follows the same protocol, but its times and the last digits of some numbers can differ (see section 12 and the section "Library versions and environment").
 
-This stage continues three earlier guides. The [stage 01 guide](../01-cora-baseline/README.md) describes how Cora is built, the public split and the transductive setting. The [stage 02 guide](../02-citeseer-pubmed-overview/README.md) compares Cora with CiteSeer and PubMed and discusses feature row normalization as a possible operation that had not yet been chosen. The [stage 03 guide](../03-gcn-layer/README.md) implements and checks one GCN layer on small graphs. Here a model is trained for the first time: two own layers of stage 03 are stacked into a network that classifies the nodes of the three Planetoid graphs. The next [stage 05 guide](../05-roman-overview/README.md) describes the fourth graph of the project, Roman-empire, without training.
+This stage continues three earlier guides. The [stage 01 guide](../01-cora-baseline/README.md) describes how Cora is built, the public split and the transductive setting. The [stage 02 guide](../02-citeseer-pubmed-overview/README.md) compares Cora with CiteSeer and PubMed and discusses feature row normalization for these non-negative features. The [stage 03 guide](../03-gcn-layer/README.md) implements and checks one GCN layer on small graphs. Here a model is trained for the first time: two layers of stage 03 are stacked into a network that classifies the nodes of the three Planetoid graphs. The next [stage 05 guide](../05-roman-overview/README.md) describes the fourth graph of the project, Roman-empire, without training.
 
 From this guide the reader will learn:
 
@@ -11,9 +11,20 @@ From this guide the reader will learn:
 - how feature row normalization differs from the adjacency normalization $S$;
 - how the masked cross-entropy, the Adam step and weight decay on the first-layer weights only work;
 - how the validation cross-entropy selects the checkpoint, why a deep copy is needed and why the test accuracy is computed once at the end;
-- what five seeds and the sample standard deviation measure, and how to read the tables and training curves.
+- what five seeds and the sample standard deviation measure, and how to read the tables and training curves of the saved run.
 
-The introductory cell of the notebook states the goal, scope and contents of the stage. The goal is to train a two-layer GCN built from the own layer of stage 03 on three citation graphs in the order Cora → CiteSeer → PubMed, with five seeds per graph, selecting the model only on the validation nodes and computing the test accuracy exactly once per run after the selected checkpoint has been restored. The scope is limited to the public split, the CPU and the type `float32`; the data are the Planetoid files in the folder `data/Planetoid` of the project, and PyTorch Geometric downloads missing files on the first run. One short smoke run on Cora without test checks the training loop before the 15 final runs (3 graphs × 5 seeds). There is no hyperparameter search: all settings are fixed in section 1 before training. Other models, such as an MLP, other datasets and deeper networks belong to later stages. A separate paragraph warns that Run all performs the whole study, including the 15 final trainings; in the previous local run on a four-core CPU the whole notebook took about 34 minutes. The last paragraph of the cell lists the 12 sections and the closing cells with references and versions; below they are discussed in the same order.
+## Opening and running the notebook
+
+There are two ways to use the notebook.
+
+- **Read the saved run.** Open [04_gcn_training.ipynb](04_gcn_training.ipynb) on GitHub: every code cell shows the output it produced in Colab, including the tables and the three figures. The files of the [outputs](outputs) folder can be opened next to it.
+- **Run it yourself.** Open the notebook in Google Colab with the link [Open in Colab](https://colab.research.google.com/drive/1dyQPVLzw8AttrWTCWKfom3JOh71q7jUK?usp=sharing), choose **File → Save a copy in Drive** to work in your own copy, keep a CPU runtime (**Runtime → Change runtime type**) and choose **Runtime → Run all**. Alternatively, download the notebook file from GitHub, choose **File → Upload notebook** in Colab and select the downloaded file. The first code cell installs PyTorch Geometric 2.8.1 in Colab; the reader of section 5 downloads the Planetoid files into `data/Planetoid`, and the results are written to `04-gcn-training/outputs` below the current folder of the runtime. These files stay in the runtime; download them if you want to keep them.
+
+*Run all* performs the complete study, including the 15 final trainings. In the saved Colab run the whole notebook took 2666.3 s, about 44 minutes, on a runtime with 2 logical CPUs; this is an observed time, not a guarantee. A running time on another machine can be shorter or longer. Running the notebook locally is described in the [root README](../README.md).
+
+## The introductory cell of the notebook
+
+The introductory cell states the goal, scope and contents of the stage. The goal is to train a two-layer GCN built from the layer of stage 03 on three citation graphs in the order Cora → CiteSeer → PubMed, with five seeds per graph, selecting the model only on the validation nodes and computing the test accuracy exactly once per run after the selected checkpoint has been restored. The scope is limited to the public split, the CPU and the type `float32`; the data are the Planetoid files in the folder `data/Planetoid` of the project, and PyTorch Geometric downloads missing files on the first run. One short smoke run on Cora without test checks the training loop before the 15 final runs (3 graphs × 5 seeds). There is no hyperparameter search: all settings are fixed in section 1 before training. Other models, such as an MLP, other datasets and deeper networks belong to later stages. A separate paragraph warns that *Run all* performs the whole study and gives an indicative running time, noting that other machines, including Google Colab, can be faster or slower. The last paragraph lists the 12 sections and the closing cells with references and versions; below they are discussed in the same order.
 
 ## Theoretical background of training
 
@@ -21,7 +32,7 @@ The introductory cell of the notebook states the goal, scope and contents of the
 
 Each node of a Planetoid graph is a scientific paper. A node has a feature row (the words of the paper), citation links to other nodes and a label – the number of its topic class. The task of **node classification** is to predict the label of every node.
 
-The setting is **semi-supervised**: only a small part of the nodes is labelled. In the public Planetoid split there are 140 training nodes in Cora, 120 in CiteSeer and 60 in PubMed, that is 20 per class. Another 500 nodes form the validation set and 1000 the test set. The remaining nodes belong to no mask but stay in the graph with their features and links.
+The setting is **semi-supervised**: only a small part of the nodes is labelled for training. In the public Planetoid split there are 140 training nodes in Cora, 120 in CiteSeer and 60 in PubMed, that is 20 per class. Another 500 nodes form the validation set and 1000 the test set. The remaining nodes belong to no mask but stay in the graph with their features and links.
 
 The setting is **transductive**: during training the whole graph is available – the features and links of all nodes, including the validation and test nodes. This distinction is discussed in detail in the section "Transductive and inductive settings" of the [stage 01 guide](../01-cora-baseline/README.md). In one pass the model computes outputs for all $N$ nodes, because a GCN layer mixes the features of neighbours, and the neighbours of a training node can belong to the test set.
 
@@ -78,7 +89,7 @@ The operator $S^2$ belongs to the part that is linear in $\bar{X}$. The biases g
 
 **Logits** are the outputs of the second layer before any transformation into probabilities. They can be arbitrary real numbers. The predicted class of a node is the index of the largest logit in its row.
 
-The number of trainable parameters follows from the sizes: for Cora $1433 \cdot 16 + 16 + 16 \cdot 7 + 7 = 23063$, for CiteSeer 59366, for PubMed 8067. This is arithmetic on the parameter shapes, not a separate output of the notebook; it explains why the CiteSeer checkpoint files are larger than the others.
+The number of trainable parameters follows from the sizes: for Cora $1433 \cdot 16 + 16 + 16 \cdot 7 + 7 = 23063$, for CiteSeer 59366, for PubMed 8067. This is arithmetic on the parameter shapes, not a separate output of the notebook; it explains why the CiteSeer checkpoint files are the largest (section 11).
 
 ### Feature normalization by the row sum and adjacency normalization
 
@@ -119,7 +130,7 @@ $$
 
 `F.cross_entropy` receives the logits themselves and applies softmax internally in a numerically stable form; a separate softmax before it is not needed and would be a mistake. **Masking** means that only the training rows enter the sum: `logits[mask]` and `y[mask]` select them before the loss is computed. The labels of the other nodes do not affect the gradient, although logits are computed for all nodes.
 
-A useful reference point: if the model knows nothing yet and gives every class the same probability $1/C$, the CE of each node equals $\ln C$. For $C = 7$, 6 and 3 this is about 1.946, 1.792 and 1.099. The saved validation losses after the first epoch are about 1.94 (Cora), 1.79 (CiteSeer) and 1.10 (PubMed) in all five seeds, so training indeed starts from nearly uniform guessing. This is explanatory arithmetic, not a check performed by the notebook.
+A useful reference point: if the model knows nothing yet and gives every class the same probability $1/C$, the CE of each node equals $\ln C$. For $C = 7$, 6 and 3 this is about 1.946, 1.792 and 1.099. In the saved histories the validation losses after the first epoch are 1.9413–1.9446 (Cora), 1.7894–1.7912 (CiteSeer) and 1.0963–1.1000 (PubMed) over the five seeds, so training indeed starts from nearly uniform guessing. The comparison with $\ln C$ is explanatory arithmetic, not a check performed by the notebook.
 
 The **accuracy** metric is the share of nodes of a mask whose largest logit is at the correct class:
 
@@ -133,7 +144,7 @@ CE and accuracy measure different things. Accuracy depends only on which class w
 
 ### Dropout: training and evaluation modes
 
-**Dropout** randomly sets elements to zero during training. The notebook applies it with probability $p = 0.5$ to the input of the first layer ($\bar{X}$) and to the input of the second layer ($H$). Each element is set to zero independently with probability 0.5, and in the PyTorch implementation the kept elements are multiplied by $1/(1-p) = 2$, so that the mean value of the input does not change. At every step the dropout mask is new. Dropout keeps the model from relying on individual features and acts as regularization; its benefit was not measured separately here.
+**Dropout** randomly sets elements to zero during training. The notebook applies it with probability $p = 0.5$ to the input of the first layer ($\bar{X}$) and to the input of the second layer ($H$). Each element is set to zero independently with probability 0.5, and in the PyTorch implementation the kept elements are multiplied by $1/(1-p) = 2$, so that the mean value of the input does not change. At every step the dropout mask is new. Dropout keeps the model from relying on individual features and acts as regularization; this stage does not measure its effect separately.
 
 Dropout works only in **training mode**. `model.train()` switches this mode on, and `model.eval()` switches to evaluation mode, in which dropout becomes the identity. In the code this is passed as the argument `training=self.training` of the function `F.dropout`. Hence there are two different kinds of training loss:
 
@@ -179,9 +190,9 @@ The network is trained for at most 1000 epochs. After each epoch the validation 
 3. when the counter reaches 100 (**patience**), training stops;
 4. if patience is not reached, training ends at epoch 1000 (`max_epochs`).
 
-Therefore, when training stops by patience, the number of executed epochs equals the selected epoch plus 100: in Cora seed 0 epoch 607 is selected and 707 epochs are executed. At the end the selected checkpoint is restored, and only it is used further.
+Therefore, when training stops by patience, the number of executed epochs equals the selected epoch plus 100: in the saved run Cora seed 0 selected epoch 607 and executed 707 epochs. At the end the selected checkpoint is restored, and only it is used further.
 
-The selection uses CE, not accuracy, because this was fixed before training. CE is a continuous quantity, while the accuracy on 500 nodes changes in steps of 0.002 and often repeats; the rule "strictly smaller" on such a quantity would produce many ties. This explains the choice of criterion; it does not claim that CE is necessarily better for the test accuracy.
+The selection uses CE, not accuracy, because this is fixed in the protocol before training. CE is a continuous quantity, while the accuracy on 500 nodes changes in steps of 0.002 and often repeats; the rule "strictly smaller" on such a quantity would produce many ties. This explains the choice of criterion; it does not claim that CE is necessarily better for the test accuracy.
 
 **Deep copy.** In PyTorch `model.state_dict()` returns a dictionary whose tensors share memory with the live model parameters. If it were saved without copying, the next optimizer step would also change the "saved" state, and after training the last epoch rather than the best one would be restored. `copy.deepcopy(model.state_dict())` creates independent copies of the tensors. In the notebook the deep copy is made in `train_run` at every new minimum of the validation CE, and `restore_and_verify` checks after training that the restored state reproduces the metrics of the selected epoch.
 
@@ -191,7 +202,7 @@ The selection uses CE, not accuracy, because this was fixed before training. CE 
 
 Training contains randomness: the initial weights (uniform Xavier/Glorot initialization) and the dropout masks at every step. A pseudo-random number generator is fully determined by its initial value, the **seed**. Before each run the notebook resets the Python, NumPy and PyTorch generators with the function `set_seed` and creates a new model and a new optimizer. The same seed on the same system gives the same sequence of random numbers.
 
-For each graph five runs with seeds 0–4 were performed. All five use the same graph and the same public masks. Their spread shows only the influence of the initialization and of dropout. It does not measure how the result would change with a different split of the nodes, other settings, other hardware or other data.
+For each graph the notebook performs five runs with seeds 0–4. All five use the same graph and the same public masks. Their spread shows only the influence of the initialization and of dropout. It does not measure how the result would change with a different split of the nodes, other settings, other hardware or other data.
 
 The spread is described by the **sample standard deviation** with the divisor $n - 1$ (in NumPy `ddof=1`):
 
@@ -199,31 +210,37 @@ $$
 s = \sqrt{\frac{1}{n - 1} \sum_{k=1}^{n} (a_k - \bar{a})^2}, \qquad \bar{a} = \frac{1}{n} \sum_{k=1}^{n} a_k.
 $$
 
-For the Cora test accuracy the values of the five seeds are 0.8200, 0.8310, 0.8220, 0.8190 and 0.8210. The mean is $\bar{a} = 0.8226$, the deviations are −0.0026, 0.0084, −0.0006, −0.0036 and −0.0016, and the sum of their squares is $93.2 \cdot 10^{-6}$. Dividing by $n - 1 = 4$ and taking the root gives $s \approx 0.00483$, that is 0.48 percentage points – exactly the value of the summary table. Five numbers are a small sample, and $s$ itself is imprecise; the notebook therefore does not build a confidence interval from it.
+In the saved run the Cora test accuracies of the five seeds are 0.8200, 0.8310, 0.8220, 0.8180 and 0.8210. The mean is $\bar{a} = 0.8224$, the deviations are −0.0024, 0.0086, −0.0004, −0.0044 and −0.0014, and the sum of their squares is $101.2 \cdot 10^{-6}$. Dividing by $n - 1 = 4$ and taking the root gives $s \approx 0.00503$, that is 0.50 percentage points – the value of the summary table of section 9. Five numbers are a small sample, and $s$ itself is imprecise; the notebook therefore does not build a confidence interval from it.
 
 ## 1. Setup and fixed protocol
 
-The first markdown cell of the section lists the protocol that was fixed before any training and was not changed after the results were seen: the model $F \to 16 \to C$ with a bias in both layers and Xavier uniform weight initialization, dropout 0.5 before each layer during training only, ReLU after the first layer and logits at the output; CE on the training nodes only; Adam with lr 0.01 and weight decay 0.0005 on the first-layer weights only; at most 1000 epochs, strict minimum of the validation CE, patience 100 and restoring the best checkpoint; seeds 0–4 with the generators reset; test only after restoring. Each item is discussed in the theoretical part above.
+The first markdown cell of the section lists the protocol that is fixed before any training and is not changed after results are seen: the model $F \to 16 \to C$ with a bias in both layers and Xavier uniform weight initialization, dropout 0.5 before each layer during training only, ReLU after the first layer and logits at the output; CE on the training nodes only; Adam with lr 0.01 and weight decay 0.0005 on the first-layer weights only; at most 1000 epochs, strict minimum of the validation CE, patience 100 and restoring the best checkpoint; seeds 0–4 with the generators reset; test only after restoring. Each item is discussed in the theoretical part above.
 
-At the end of this markdown cell it is stated that the next code cell installs PyTorch Geometric 2.8.1 only in Google Colab. This is the same cell as in the notebooks of stages 01–02: `import sys` and, if the module `google.colab` is loaded, the command `%pip install torch_geometric==2.8.1`; the other libraries are already installed in Colab. Nothing is installed in the local project environment.
+At the end of this markdown cell it is stated that the next code cell installs PyTorch Geometric 2.8.1 only in Google Colab. This is the same cell as in the notebooks of stages 01–02: `import sys` and, if the module `google.colab` is loaded, the command `%pip install torch_geometric==2.8.1`; PyTorch, NumPy and Matplotlib are already installed in Colab. Nothing is installed in a local project environment. In the saved run the output of this cell shows that pip downloaded and installed `torch_geometric-2.8.1` and found all its dependencies already installed in the Colab Python installation (`/usr/local/lib/python3.13/dist-packages`).
 
-The next code cell imports the libraries and records the start time. `copy` is needed for the deep copy of the checkpoint, `hashlib` for the SHA-256 fingerprints, `csv` and `json` for writing the results, and `random`, `numpy` and `torch` as the three sources of randomness that the seed resets. `torch_geometric` is used only to read the data with the class `Planetoid`; no PyG layers take part in the model.
+The next code cell imports the libraries and records the start time used for the total time at the end of the notebook. `copy` is needed for the deep copy of the checkpoint, `hashlib` for the SHA-256 fingerprints, `csv` and `json` for writing the results, and `random`, `numpy` and `torch` as the three sources of randomness that the seed resets. `torch_geometric` is used only to read the data with the class `Planetoid`; no PyG layers take part in the model. In the saved run the import printed one warning: a FutureWarning that `torch.jit.script` is deprecated, raised inside the installed PyTorch library (its text shows the library path in the Colab runtime). It is not an error and does not affect the computations.
 
-In the previous local run the import output contained two warnings: a TqdmWarning about missing progress widgets and a FutureWarning about the deprecated `torch.jit.script`. Both arise when the libraries are imported, are not errors and do not affect the computations. The text of the warnings shows the path to the Python environment in which the notebook was run; the code does not depend on this path.
+Then a code cell defines all protocol constants in one place: the order of the graphs Cora → CiteSeer → PubMed, the expected numbers of classes and the sizes of the public split (140/500/1000, 120/500/1000, 60/500/1000), `HIDDEN = 16`, `DROPOUT = 0.5`, `LR = 0.01`, `WEIGHT_DECAY_FIRST = 5e-4`, `MAX_EPOCHS = 1000`, `PATIENCE = 100`, seeds 0–4, the parameters of the smoke run (Cora, seed 0, at most 10 epochs), the CPU device and the type `float32`. `CHECK_TOL = 1e-6` is the tolerance within which the restored checkpoint must reproduce the recorded metrics of its epoch. There is no hyperparameter tuning: each value is fixed before training. In the saved run the cell printed:
 
-Then a code cell defines all protocol constants in one place: the order of the graphs Cora → CiteSeer → PubMed, the expected numbers of classes and the sizes of the public split (140/500/1000, 120/500/1000, 60/500/1000), `HIDDEN = 16`, `DROPOUT = 0.5`, `LR = 0.01`, `WEIGHT_DECAY_FIRST = 5e-4`, `MAX_EPOCHS = 1000`, `PATIENCE = 100`, seeds 0–4, the parameters of the smoke run (Cora, seed 0, at most 10 epochs), the CPU device and the type `float32`. `CHECK_TOL = 1e-6` is the tolerance within which the restored checkpoint must reproduce the recorded metrics of its epoch. In the previous local run the cell printed the versions Python 3.12.15, PyTorch 2.14.1+cpu, PyG 2.8.1, NumPy 2.5.4, Matplotlib 3.11.2, as well as 4 torch threads and all protocol values. There is no hyperparameter tuning: each value was chosen before training.
+| Printed item | Value in the saved run |
+|---|---|
+| Python, PyTorch, PyG | 3.13.18, 2.14.1+cpu, 2.8.1 |
+| NumPy, Matplotlib | 2.4.6, 3.10.0 |
+| device, dtype, torch threads | cpu, `torch.float32`, 1 |
+| protocol | Cora → CiteSeer → PubMed, seeds 0–4, hidden 16, dropout 0.5, Adam lr 0.01, weight decay 0.0005 (first-layer weight only), max epochs 1000, patience 100 |
+| smoke run | Cora, seed 0, at most 10 epochs, no test |
 
 ## 2. Data paths
 
 All paths of the notebook are relative to the project root. The function `find_project_root` takes as the root the folder that contains the stage folder `04-gcn-training`: this is the current folder if the notebook is started from the project root, or the folder one level up if it is started from its own folder `04-gcn-training`. In both cases the same `data` and `outputs` are used. In a fresh Google Colab runtime there is no such folder, and the current folder of the runtime (`/content`) serves as the root. Absolute paths are neither used nor stored.
 
-The Planetoid files are kept in `data/Planetoid` below the root. If they are already present – for example, after stages 01–02 – the reader of section 5 reads them; it downloads and processes the missing files on the first run. The results are written to `04-gcn-training/outputs`.
+The Planetoid files are kept in `data/Planetoid` below the root. If they are already present – for example, after stages 01–02 in a local project – the reader of section 5 reads them; it downloads and processes the missing files otherwise. The results are written to `04-gcn-training/outputs`.
 
-The cell prints the root relative to the working folder, as well as the data and results paths. In the previous local run the root was `'..'`: the notebook was started from its own folder.
+The cell prints the root relative to the working folder and the data and results paths. In the saved Colab run the root was `'.'`, the data path `data/Planetoid` and the results path `04-gcn-training/outputs`.
 
-## 3. Own operator and layer
+## 3. Custom operator and layer
 
-The code cell of this section is copied character for character from the accepted notebook of stage 03 (the code cell with index 7). The markdown cell gives the SHA-256 of its source, `6da8be10…9707`; the same hash is recorded in config.json together with a note that the code was not changed. Hence the contract of stage 03 holds: a simple unweighted undirected graph; repeated columns and input self-loops are removed and exactly one self-loop per node is added; directed input is rejected with an error instead of being symmetrized.
+The code cell of this section is copied character for character from the stage 03 notebook `03-gcn-layer/03_gcn_layer_check.ipynb` (the code cell with index 7, cell id `cell-08`). The markdown cell gives the SHA-256 of its source, `6da8be10…9707`; the same hash is recorded in config.json together with the field `"changed": false`. Hence the contract of stage 03 holds: a simple unweighted undirected graph; repeated columns and input self-loops are removed and exactly one self-loop per node is added; directed input is rejected with an error instead of being symmetrized.
 
 The cell contains four definitions, discussed in detail in section 3 of the [stage 03 guide](../03-gcn-layer/README.md):
 
@@ -232,7 +249,7 @@ The cell contains four definitions, discussed in detail in section 3 of the [sta
 - `gcn_layer` computes `torch.sparse.mm(S, X @ W)` and adds $b$ after the aggregation;
 - `GCNLayer` holds $W$ (Xavier uniform initialization) and $b$ (zeros) as parameters of a PyTorch module.
 
-The definitions take the data type as an argument, `float64` by default. Stage 04 explicitly passes `dtype=torch.float32` to `normalized_adjacency` and `GCNLayer`, so no adapter to the code of stage 03 is needed. The type `float32` is chosen for training: it needs half the memory and matches the type of the loaded features, while the high precision of `float64` was needed in stage 03 for checks with small tolerances.
+The definitions take the data type as an argument, `float64` by default. Stage 04 explicitly passes `dtype=torch.float32` to `normalized_adjacency` and `GCNLayer`, so no adapter to the code of stage 03 is needed. The type `float32` is chosen for training: it needs half the memory and matches the type of the loaded features, while the higher precision of `float64` is needed in stage 03 for checks with small tolerances. The cell only defines functions and has no output.
 
 ## 4. Model, loss and optimizer
 
@@ -258,9 +275,9 @@ The first code cell of the section defines the functions, the second applies the
 
 `prepare(name)` loads a graph and checks: the feature type `float32` and the label type `int64`; the number of classes 7/6/3; boolean masks that do not overlap pairwise; the sizes of the public split; the result of the normalization – the sums of nonzero rows differ from 1 by at most $10^{-5}$, and zero rows remained zero. Then $S$ is built by the function of stage 03 – it would stop if any edge had no reverse direction. These checks do not repeat the data overview of stages 01–02: they only confirm that exactly the data the protocol is designed for have been loaded.
 
-**Fingerprints** are SHA-256 hashes of the raw bytes of the tensors: the three masks as `uint8` (one byte per node), the labels as `int64`, the normalized features as `float32` and $S$ as its indices (`int64`) together with its values (`float32`). A change of a single element would change the hash, so the fingerprints identify exactly the data on which training ran. The same mask hashes were obtained independently in [stage 05](../05-roman-overview/README.md) – this confirms that both stages worked with the same public masks.
+**Fingerprints** are SHA-256 hashes of the raw bytes of the tensors: the three masks as `uint8` (one byte per node), the labels as `int64`, the normalized features as `float32` and $S$ as its indices (`int64`) together with its values (`float32`). A change of a single element would change the hash, so the fingerprints identify exactly the data on which training ran. The [stage 05](../05-roman-overview/README.md) notebook computes the hashes of the public masks with its own loading code in the same format and obtains the same values – both stages work with the same public masks.
 
-Output of the second cell:
+In the saved run the reader downloaded the eight Planetoid files of each graph (`ind.cora.x`, `ind.cora.tx`, …, `ind.cora.test.index` and the corresponding files of CiteSeer and PubMed) and processed them; these messages appear on the standard error stream of the cell. The printed table:
 
 | Graph | Nodes | Features | Classes | train | val | test | Zero rows | nnz $S$ | max deviation of row sum from 1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -270,7 +287,7 @@ Output of the second cell:
 
 How to read the table:
 
-- The number of nonzero entries of $S$ equals the number of edge records plus $N$ self-loops: for Cora $10556 + 2708 = 13264$, for CiteSeer $9104 + 3327 = 12431$, for PubMed $88648 + 19717 = 108365$. The numbers of edge records (two per undirected link) were established in stages 01–02 and measured again in the [stage 05 guide](../05-roman-overview/README.md).
+- The number of nonzero entries of $S$ equals the number of edge records plus $N$ self-loops: for Cora $10556 + 2708 = 13264$, for CiteSeer $9104 + 3327 = 12431$, for PubMed $88648 + 19717 = 108365$. The numbers of edge records (two per undirected link) are stored as `edge_index_columns` in data_fingerprints.json; the [stage 05 guide](../05-roman-overview/README.md) counts the same links as unordered pairs.
 - The 15 zero rows of CiteSeer stay zero after the normalization. For these nodes the first layer receives own features equal to zero; their representation is built only from the features of the neighbours and the bias.
 - The deviations 1.19e-07 and 2.38e-07 correspond to one or two units of the machine epsilon of `float32` near one (it is explained in the section "What it means to check an implementation" of the [stage 03 guide](../03-gcn-layer/README.md)). This is a rounding error of summation in `float32`, not an error of the rule.
 
@@ -292,90 +309,83 @@ The markdown cell describes one epoch and the meaning of the history columns, an
 
 The function returns the history, the selected epoch, the best validation CE, the saved state, the number of epochs and the reason for stopping (`patience` or `max_epochs`). Any non-numeric value would stop the notebook with the error `FloatingPointError` instead of producing a corrupted result.
 
-`restore_and_verify` loads the saved state, recomputes the training and validation metrics and compares them with the row of the selected epoch. If the difference exceeds `CHECK_TOL` or the best CE does not match the record, the notebook stops. This proves that exactly the selected checkpoint, not the last one, has been restored.
+`restore_and_verify` loads the saved state, recomputes the training and validation metrics and compares them with the row of the selected epoch. If the difference exceeds `CHECK_TOL` or the best CE does not match the record, the notebook stops. This confirms that exactly the selected checkpoint, not the last one, has been restored.
 
-`final_test_accuracy` is the only place where the test mask is read. Before the computation the function appends the run identifier to the list `TEST_EVALUATIONS`, so every call is counted. The test mask is not passed to the training functions at all.
+`final_test_accuracy` is the only place where the test mask is read. Before the computation the function appends the run identifier to the list `TEST_EVALUATIONS`, so every call is counted. The test mask is not passed to the training functions at all. The cell only defines functions and has no output.
 
 ## 7. Smoke run without test
 
 The smoke run checks the whole training path – the step, the history record, the selection and the restoring – before the final runs. It runs on Cora with seed 0, for at most 10 epochs, and does not compute the test accuracy. Afterwards the model is deleted, and the final runs reset the generators again.
 
-The output is a table of ten epochs. The validation loss decreases from 1.9413 to 1.8989, the validation accuracy grows from 0.3360 to 0.5340, and the training accuracy without dropout from 0.4071 to 0.8071. Every epoch gives a new minimum of the validation CE, so epoch 10 is selected. The restored checkpoint reproduced its metrics with a maximum difference of 0.0e+00; the number of test evaluations is 0; the duration is 1.09 s. The assertion at the end of the cell requires exactly 10 epochs and zero test evaluations.
+The output is a table of ten epochs with the six history columns. In the saved run the validation loss decreases from 1.9413 to 1.8989, the validation accuracy grows from 0.3360 to 0.5340, and the training accuracy without dropout from 0.4071 to 0.8071. Every epoch gives a new minimum of the validation CE, so epoch 10 is selected. The last line reports 10 executed epochs, the selected epoch 10, a maximum difference of 0.0e+00 between the restored checkpoint and its recorded metrics, 0 test evaluations so far and a duration of 1.11 s. The assertion at the end of the cell requires exactly 10 epochs and zero test evaluations; the record of the smoke run, with its history, is saved in smoke.json.
 
 The smoke run confirms that the code works, but it is not a result: 10 epochs are only the beginning of training, which lasts hundreds of epochs in the final runs.
 
 ## 8. Fifteen final trainings
 
-For each graph in the order Cora → CiteSeer → PubMed and each seed 0–4 the notebook resets the generators, creates a new model and optimizer, trains until patience or 1000 epochs, restores and verifies the selected checkpoint, measures its training and validation metrics, and only after that computes the test accuracy once. No run was repeated or discarded.
+For each graph in the order Cora → CiteSeer → PubMed and each seed 0–4 the notebook resets the generators, creates a new model and optimizer, trains until patience or 1000 epochs, restores and verifies the selected checkpoint, measures its training and validation metrics, and only after that computes the test accuracy once. No run is repeated or discarded.
 
-| Run | Selected epoch | Epochs | Stop | train loss | train acc | val loss | val acc | test acc |
-|---|---:|---:|---|---:|---:|---:|---:|---:|
-| Cora seed 0 | 607 | 707 | patience | 0.0810 | 1.0000 | 0.6762 | 0.7920 | 0.8200 |
-| Cora seed 1 | 532 | 632 | patience | 0.0895 | 1.0000 | 0.6729 | 0.8020 | 0.8310 |
-| Cora seed 2 | 647 | 747 | patience | 0.0698 | 1.0000 | 0.6579 | 0.7920 | 0.8220 |
-| Cora seed 3 | 570 | 670 | patience | 0.0847 | 1.0000 | 0.6630 | 0.8000 | 0.8190 |
-| Cora seed 4 | 690 | 790 | patience | 0.0673 | 1.0000 | 0.6503 | 0.8020 | 0.8210 |
-| CiteSeer seed 0 | 734 | 834 | patience | 0.1065 | 1.0000 | 0.9326 | 0.6980 | 0.7080 |
-| CiteSeer seed 1 | 969 | 1000 | max_epochs | 0.0852 | 1.0000 | 0.9211 | 0.7040 | 0.7050 |
-| CiteSeer seed 2 | 796 | 896 | patience | 0.1106 | 1.0000 | 0.9403 | 0.6940 | 0.7040 |
-| CiteSeer seed 3 | 613 | 713 | patience | 0.1215 | 1.0000 | 0.9196 | 0.7080 | 0.7060 |
-| CiteSeer seed 4 | 579 | 679 | patience | 0.1366 | 1.0000 | 0.9419 | 0.7140 | 0.7080 |
-| PubMed seed 0 | 280 | 380 | patience | 0.0790 | 1.0000 | 0.5333 | 0.8000 | 0.7960 |
-| PubMed seed 1 | 312 | 412 | patience | 0.0762 | 1.0000 | 0.5240 | 0.8020 | 0.7980 |
-| PubMed seed 2 | 303 | 403 | patience | 0.0734 | 1.0000 | 0.5535 | 0.7980 | 0.7910 |
-| PubMed seed 3 | 268 | 368 | patience | 0.0875 | 1.0000 | 0.5274 | 0.8020 | 0.7950 |
-| PubMed seed 4 | 325 | 425 | patience | 0.0923 | 1.0000 | 0.5359 | 0.8040 | 0.7930 |
+The printed table of the saved run:
 
-Accuracy in this table is a fraction from 0 to 1. The training and validation loss and accuracy refer to the restored checkpoint and were measured in evaluation mode. The notebook output also has a column of training seconds: from 59.72 s (Cora seed 1) to 275.94 s (CiteSeer seed 1); in total the final trainings took about 2018 s.
+| Run | Selected epoch | Epochs | Stop | train loss | train acc | val loss | val acc | test acc | seconds |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| Cora seed 0 | 607 | 707 | patience | 0.0810 | 1.0000 | 0.6763 | 0.7920 | 0.8200 | 79.81 |
+| Cora seed 1 | 532 | 632 | patience | 0.0895 | 1.0000 | 0.6729 | 0.8020 | 0.8310 | 69.59 |
+| Cora seed 2 | 647 | 747 | patience | 0.0698 | 1.0000 | 0.6579 | 0.7920 | 0.8220 | 82.04 |
+| Cora seed 3 | 570 | 670 | patience | 0.0849 | 1.0000 | 0.6638 | 0.8000 | 0.8180 | 72.85 |
+| Cora seed 4 | 690 | 790 | patience | 0.0673 | 1.0000 | 0.6503 | 0.8020 | 0.8210 | 86.03 |
+| CiteSeer seed 0 | 734 | 834 | patience | 0.1065 | 1.0000 | 0.9326 | 0.6980 | 0.7080 | 321.23 |
+| CiteSeer seed 1 | 969 | 1000 | max_epochs | 0.0852 | 1.0000 | 0.9210 | 0.7040 | 0.7050 | 380.00 |
+| CiteSeer seed 2 | 796 | 896 | patience | 0.1106 | 1.0000 | 0.9403 | 0.6940 | 0.7040 | 341.22 |
+| CiteSeer seed 3 | 613 | 713 | patience | 0.1215 | 1.0000 | 0.9196 | 0.7080 | 0.7060 | 270.36 |
+| CiteSeer seed 4 | 579 | 679 | patience | 0.1366 | 1.0000 | 0.9419 | 0.7140 | 0.7080 | 259.89 |
+| PubMed seed 0 | 280 | 380 | patience | 0.0790 | 1.0000 | 0.5333 | 0.8000 | 0.7960 | 131.74 |
+| PubMed seed 1 | 312 | 412 | patience | 0.0762 | 1.0000 | 0.5240 | 0.8020 | 0.7980 | 142.93 |
+| PubMed seed 2 | 303 | 403 | patience | 0.0734 | 1.0000 | 0.5535 | 0.7980 | 0.7910 | 139.29 |
+| PubMed seed 3 | 268 | 368 | patience | 0.0875 | 1.0000 | 0.5274 | 0.8020 | 0.7950 | 127.18 |
+| PubMed seed 4 | 325 | 425 | patience | 0.0923 | 1.0000 | 0.5359 | 0.8040 | 0.7930 | 146.89 |
+
+Accuracy in this table is a fraction from 0 to 1. The training and validation loss and accuracy refer to the restored checkpoint and were measured in evaluation mode. The last column is the wall-clock time of the training loop of each run in the Colab runtime; the 15 final trainings took 2651.0 s in total. The same values with full precision are stored in runs.csv and runs.json.
 
 How to read the table:
 
 - **Selected epoch** is the epoch of the strict minimum of the validation CE; **epochs** is how many were actually executed. In 14 runs training stopped by patience exactly 100 epochs after the selected one.
 - **CiteSeer seed 1** selected epoch 969 and ended at epoch 1000 by the `max_epochs` limit: after 969 only 31 epochs passed, and patience was not reached. This is a correct outcome of a protocol with a limited budget. The best checkpoint within 1000 epochs was selected; the protocol does not provide for continuing the training, and such a result does not indicate an error or undertraining that would need fixing.
 - **train acc 1.0000** in all runs: the selected models classify all training nodes correctly without dropout. With 60–140 training nodes and thousands of parameters this is expected; the quality on unlabelled nodes is shown by validation and test.
-- **The minima of the validation CE come late**: in Cora at epochs 532–690, in CiteSeer 579–969, in PubMed 268–325. Why exactly this happens is not established by this run; a late CE minimum does not mean that the accuracy kept growing all that time (see section 10).
+- **The minima of the validation CE come late**: in Cora at epochs 532–690, in CiteSeer 579–969, in PubMed 268–325. Why exactly this happens is not established by this stage; a late CE minimum does not mean that the accuracy kept growing all that time (see section 10).
+- **The times** are longest for CiteSeer (259.89–380.00 s per run) and shortest for Cora (69.59–86.03 s); they depend on the number of executed epochs, on the graph and on the runtime, and are not part of the scientific result.
 - The final line `final runs: 15 | test evaluations: 15 (one per run, after restore)` and an assertion of the code confirm that the list of test evaluations matches the list of runs in the same order – one evaluation per run.
 
 ## 9. Results
 
-The summary per graph over the five seeds is the mean and the sample standard deviation (`ddof=1`). The function `mean_sd` computes them in `float64`.
+The markdown cell explains that all seeds of a graph share the same graph and the same public masks, so the spread reflects only the random initialization and the dropout masks, and no confidence interval is derived from it. The summary per graph over the five seeds is the mean and the sample standard deviation (`ddof=1`); the function `mean_sd` computes them in `float64`. The printed table of the saved run:
 
 | Graph | test accuracy, % (mean ± SD) | validation accuracy, % (mean ± SD) | selected epoch (mean ± SD) | executed epochs |
 |---|---:|---:|---:|---:|
-| Cora | 82.26 ± 0.48 | 79.76 ± 0.52 | 609.2 ± 62.2 | 632–790 |
+| Cora | 82.24 ± 0.50 | 79.76 ± 0.52 | 609.2 ± 62.2 | 632–790 |
 | CiteSeer | 70.62 ± 0.18 | 70.36 ± 0.79 | 738.2 ± 156.2 | 679–1000 |
 | PubMed | 79.46 ± 0.27 | 80.12 ± 0.23 | 297.6 ± 23.3 | 368–425 |
 
-In summary.json the same quantities are stored as fractions: for example, the Cora test accuracy 0.8226 and the SD 0.00483; the notebook table multiplies them by 100. The SD here is expressed in percentage points.
+In summary.json and summary.csv the same quantities are stored as fractions: for example, the Cora test accuracy 0.8224 and the SD 0.00503; the notebook table multiplies them by 100. The SD here is expressed in percentage points.
 
 How to understand the numbers:
 
 - **The spread is small** compared with the differences between the graphs, but it refers only to the seeds on one fixed split. It is not the uncertainty of the model's quality in general.
-- **Validation and test are close** but not equal: for Cora the test accuracy is 2.5 points above validation, for PubMed 0.7 below. These are different sets of nodes; neither of them is the "true" accuracy.
+- **Validation and test are close** but not equal: for Cora the test accuracy is 2.5 points above validation, for CiteSeer 0.3 above, for PubMed 0.7 below. These are different sets of nodes; neither of them is the "true" accuracy.
 - **The spread of the selected epochs is large** for CiteSeer (SD 156.2) because of seed 1 with epoch 969. A different number of epochs does not make the runs incomparable: each was selected by the same rule.
 
-The markdown cell of the section gives literature reference points: Kipf and Welling (2017) report 81.5 (Cora), 70.3 (CiteSeer) and 79.0 (PubMed) percent test accuracy for their GCN. The notebook explicitly calls them context, not a target of the stage, and notes that the protocol of the paper is not reproduced here; the details of that protocol were not checked against the original source within the project. Comparing the own numbers with the literature values does not establish superiority or inferiority: the protocols, the implementation and the number of runs differ.
-
-### Comparison with the saved Colab run
-
-The same notebook source was also run in Google Colab on a CPU runtime, and the executed notebook and its output files were saved. That run is a separate result: the tables above, the curves of section 10 and the other numbers of this guide come from the previous local run, and no value in them is replaced by a Colab value.
-
-| Graph | test accuracy, % (mean ± SD), saved Colab run | test accuracy, % (mean ± SD), previous local run |
-|---|---:|---:|
-| Cora | 82.24 ± 0.50 | 82.26 ± 0.48 |
-| CiteSeer | 70.62 ± 0.18 | 70.62 ± 0.18 |
-| PubMed | 79.46 ± 0.27 | 79.46 ± 0.27 |
-
-The saved Colab run follows the same protocol: one smoke run without test, 15 final runs and exactly 15 test evaluations after restoring. Its data fingerprints match the local ones, and the selected epochs of all 15 runs are the same; CiteSeer seed 1 again reached the limit of 1000 epochs with the checkpoint of epoch 969. In Cora seed 3 the test accuracy differs by one test node out of 1000 (0.819 locally, 0.818 in Colab), which moves the Cora mean by 0.02 percentage points; some losses differ by small amounts. The environments differ (Colab: Python 3.13.18, PyTorch 2.14.1+cpu, PyG 2.8.1, NumPy 2.4.6, Matplotlib 3.10.0, Linux, 2 logical CPUs and 1 torch thread), and bitwise equality is not claimed (section 12); the cause of this particular difference was not investigated separately. In Colab the whole notebook took about 2666 s (44.4 minutes), against about 2026 s (34 minutes) in the previous local run; these are observed times of two environments, not a performance guarantee.
+The markdown cell also quotes literature reference points: Kipf and Welling (2017) report 81.5 (Cora), 70.3 (CiteSeer) and 79.0 (PubMed) percent test accuracy for their GCN. The notebook explicitly calls them context, not a target of the stage, and states that the training protocol of the paper is not reproduced here. Comparing the numbers of this run with the literature values does not establish superiority or inferiority: the protocols, the implementation and the number of runs differ.
 
 ## 10. Training curves
 
-For each graph a figure of four panels with five curves – one per seed – is saved; a dot marks the selected epoch. The horizontal axis is the epoch number. There are no test curves: the test nodes were not evaluated during training. The figures shown below are those of the previous local run.
+For each graph a figure of four panels with five curves – one per seed – is drawn in the notebook and saved as a PNG file; a dot marks the selected epoch. The horizontal axis is the epoch number. There are no test curves: the test nodes were not evaluated during training. The panels are:
 
 - **training loss (with dropout, before the step)** – `train_loss_step`, the loss with dropout that drove the step;
 - **validation loss** – the validation CE by which the checkpoint is selected;
 - **training accuracy (no dropout)** – `train_acc_eval`;
 - **validation accuracy** – `val_acc`.
+
+The figures below are the files written by the saved run:
 
 ![Training curves for Cora](outputs/figures/curves_Cora.png)
 
@@ -383,50 +393,50 @@ For each graph a figure of four panels with five curves – one per seed – is 
 
 ![Training curves for PubMed](outputs/figures/curves_PubMed.png)
 
-What the saved figures show:
+What the figures show, with numbers from the saved histories:
 
-- The loss curves (training and validation loss) start near $\ln C$ – about 1.95 for Cora, 1.79 for CiteSeer and 1.10 for PubMed, as expected for an untrained model. This reference point does not apply to the accuracy curves.
-- The validation loss falls quickly in the first 100–200 epochs, then decreases very slowly and fluctuates; the dots of the selected epochs lie in this long flat part. The minimum is found late, but it differs little from the values hundreds of epochs earlier.
-- The validation accuracy reaches a plateau much earlier: for Cora roughly by epoch 100, after which it fluctuates around 0.79–0.80. The further decrease of the validation CE is not accompanied by a noticeable growth of the accuracy.
-- The training accuracy reaches 1.0 within the first 100–300 epochs and hardly drops afterwards; the training loss with dropout keeps decreasing slowly and is visibly noisy because of the random masks.
-- On the CiteSeer panel the orange curve of seed 1 is the only one that reaches epoch 1000; its dot is at epoch 969.
+- The loss curves (training and validation loss) start near $\ln C$ – about 1.94 for Cora, 1.79 for CiteSeer and 1.10 for PubMed, as expected for an untrained model. This reference point does not apply to the accuracy curves.
+- The validation loss falls quickly in the first 100–200 epochs (for Cora from about 1.94 to 0.99–1.07 at epoch 100 and 0.79–0.82 at epoch 200), then decreases very slowly and fluctuates; the dots of the selected epochs lie in this long flat part. The minimum is found late, but it differs little from the values hundreds of epochs earlier.
+- The validation accuracy reaches a plateau much earlier: for Cora roughly by epoch 100, after which it fluctuates between about 0.77 and 0.81. The further decrease of the validation CE is not accompanied by a noticeable growth of the accuracy. CiteSeer and PubMed behave similarly, around 0.66–0.73 and 0.77–0.82 after epoch 100.
+- The training accuracy without dropout first reaches 1.0 at epochs 125–245 in Cora, 242–431 in CiteSeer and 93–130 in PubMed and afterwards stays at or near 1.0: in the saved histories it never falls below 0.98 again, that is at most two training nodes are misclassified at any later epoch. The training loss with dropout keeps decreasing slowly and is visibly noisy because of the random masks.
+- On the CiteSeer panels the orange curve of seed 1 is the only one that reaches epoch 1000; its dot is at epoch 969. On the PubMed panels the purple curve of seed 4 decreases more slowly than the others during the first 100 epochs and then joins them.
 
-A late CE minimum must not be read as a continuous growth of accuracy. For example, in the saved history of CiteSeer seed 1 the validation accuracy reached 0.732 at epoch 343, while at the selected checkpoint of epoch 969 it equals 0.704; in all 15 histories the highest validation accuracy occurs before the selected epoch. This is not an argument for selecting the epoch by the maximum validation accuracy: the rule was fixed in advance, and the maximum of a noisy quantity on 500 nodes is itself inflated by chance. The observation only shows that CE and accuracy are different criteria. The cause of the late minima – for example, the role of the learning rate, weight decay or the long patience – was not examined in this stage.
+A late CE minimum must not be read as a continuous growth of accuracy. For example, in the saved history of CiteSeer seed 1 the validation accuracy reached 0.732 at epoch 343, while at the selected checkpoint of epoch 969 it equals 0.704; in all 15 histories the first epoch with the highest validation accuracy comes before the selected epoch. This is not an argument for selecting the epoch by the maximum validation accuracy: the rule is fixed in advance, and the maximum of a noisy quantity on 500 nodes is itself inflated by chance. The observation only shows that CE and accuracy are different criteria. The cause of the late minima – for example, the role of the learning rate, weight decay or the long patience – is not examined in this stage.
 
 ## 11. Saved outputs
 
-The markdown cell lists the files, and the code cell writes them. Everything is in `04-gcn-training/outputs`; the folder is created if needed. A repeated full run replaces exactly these files with new results and leaves other files in the folder untouched:
+The markdown cell lists the files, and the code cell writes them. Everything is in `04-gcn-training/outputs`; the folder is created if needed. A repeated full run replaces exactly these files with new results and leaves other files in the folder untouched. The [outputs](outputs) folder next to this guide contains the files written by the saved run:
 
 | File | Contents |
 |---|---|
 | `checkpoints/<graph>_seed<k>.pt` | the 15 selected `state_dict`s – only weights and biases, without a copy of the data |
 | `histories/<graph>_seed<k>.csv` | the per-epoch history of each final run: the six columns of section 6 |
-| `runs.csv`, `runs.json` | one row per final run: epochs, stopping reason, checkpoint metrics, test accuracy, time, checkpoint hash |
-| `summary.csv`, `summary.json` | mean and sample SD per graph (fractions, not percent) |
+| `runs.csv`, `runs.json` | one row per final run: selected epoch, executed epochs, stopping reason, checkpoint metrics, test accuracy, restore difference, training time, checkpoint path and content hash |
+| `summary.csv`, `summary.json` | mean and sample SD per graph (fractions, not percent) and the range of executed epochs |
 | `smoke.json` | the smoke run with its history |
-| `config.json` | protocol, reader and data split, versions, processor, time, source of the reused definitions |
+| `config.json` | protocol, data reader and split, versions, processor, times, source of the reused definitions |
 | `data_fingerprints.json` | sizes, counts and SHA-256 of the masks, labels, features and $S$ |
 | `figures/curves_<graph>.png` | the three figures of section 10 |
 
-`state_sha256` computes a **content hash** of a checkpoint: SHA-256 over the parameter names and the raw bytes of the tensors in `state_dict` order. Unlike the hash of the `.pt` file, it does not depend on the container format in which PyTorch packs the tensors and identifies exactly the parameter values. `write_json` and `write_csv` write the files in UTF-8 with the line ending `\n`.
+`state_sha256` computes a **content hash** of a checkpoint: SHA-256 over the parameter names and the raw bytes of the tensors in `state_dict` order. Unlike the hash of the `.pt` file, it does not depend on the container format in which PyTorch packs the tensors and identifies exactly the parameter values; it is stored in the column `checkpoint_state_sha256` of runs.csv. `write_json` and `write_csv` write the files in UTF-8 with the line ending `\n`.
 
-The cell prints a short line about the written files: 15 checkpoints, 15 histories, tables and JSON; the figures were written in section 10. In the previous local run the checkpoint sizes – 94715 bytes for Cora, 239971 for CiteSeer and 34767 for PubMed – agreed with the numbers of parameters from the theoretical part: 4 bytes per `float32` number plus the overhead of the file.
+The cell prints a short line about the written files: 15 checkpoints, 15 histories, runs, summary, smoke, data_fingerprints and config, with the figures already written in section 10. The checkpoint files of the saved run have 94715 bytes for Cora, 239971 for CiteSeer and 34767 for PubMed, in agreement with the numbers of parameters from the theoretical part: 4 bytes per `float32` number plus the overhead of the file. In runs.csv the column `restore_max_abs_diff` equals 0.0 for all 15 runs, and config.json records `"test_evaluations": 15` for the final runs and 0 for the smoke run.
 
 ## 12. Limits of interpretation
 
-The section was written before training and lists what the results do not mean.
+The section lists what the results do not mean.
 
 - **One split per graph.** Five seeds on the fixed public masks measure only the influence of the initialization and dropout. The sample SD over five values is itself imprecise, and no confidence interval is built from it.
 - **Selection.** The checkpoint and the stopping epoch depend only on the validation CE. Each test accuracy was computed once, after restoring; no setting was changed after seeing it, and no run was repeated or discarded.
 - **Comparing graphs.** The three graphs differ in size, features, number of classes and label rate; the differences in accuracy between them are descriptive and are not explained by a single property.
 - **Literature.** The published values of section 9 were obtained with a different protocol and serve as context, not as a target.
-- **Reproducibility.** The runs use the CPU in `float32`. Bitwise equality on other hardware, with another number of threads or other library versions is not claimed.
+- **Reproducibility.** The runs use the CPU in `float32`. Bitwise equality on other hardware, with another number of threads or other library versions is not claimed: a new run with the same seeds can differ in the last digits of the losses and occasionally by single nodes in the accuracies.
 
-Two consequences of the design of the stage should be added. Without a model that ignores the graph, for example an MLP on the same features, it is impossible to say which part of the accuracy is due to the graph aggregation: the comparison with an MLP belongs to the next stage of the project. And the observed properties of training – late CE minima, train accuracy 1.0 – are described, but their causes were not investigated here.
+Two consequences of the design of the stage should be added. Without a model that ignores the graph, for example an MLP on the same features, it is impossible to say which part of the accuracy is due to the graph aggregation: the comparison with an MLP belongs to a later stage of the project. And the observed properties of training – late CE minima, train accuracy 1.0 – are described, but their causes are not investigated here.
 
 ## Sources
 
-The References cell of the notebook lists four sources; within the stage the external links were not opened or checked.
+The References cell of the notebook lists four sources:
 
 - GCN: T. N. Kipf, M. Welling. *Semi-supervised classification with graph convolutional networks.* ICLR 2017, [arXiv:1609.02907](https://arxiv.org/abs/1609.02907). The source of the layer architecture and of the literature reference points of section 9.
 - Planetoid splits: Z. Yang, W. W. Cohen, R. Salakhutdinov. *Revisiting semi-supervised learning with graph embeddings.* ICML 2016, [arXiv:1603.08861](https://arxiv.org/abs/1603.08861).
@@ -437,20 +447,20 @@ The formulas of softmax, cross-entropy, the Adam step and the sample SD and the 
 
 ## Library versions and environment
 
-The last code cell prints the execution environment; in the previous local run these were Python 3.12.15, PyTorch 2.14.1+cpu, PyG 2.8.1, NumPy 2.5.4, Matplotlib 3.11.2; Windows 11, an Intel64 processor with 4 logical cores, 4 torch threads; CPU, `float32`, seeds 0–4. The full notebook time was 2026.3 s, almost all of it spent on the 15 final trainings. This information is needed for reproduction and is not part of the scientific result; on another system the times and the last digits of the numbers can differ. The environment of the saved Colab run is given at the end of section 9.
+The last code cell prints the execution environment. In the saved Colab run these were Python 3.13.18, PyTorch 2.14.1+cpu, PyG 2.8.1, NumPy 2.4.6 and Matplotlib 3.10.0; the platform `Linux-6.6.159+-x86_64-with-glibc2.39`, processor `x86_64`, 2 logical CPUs and 1 torch thread; CPU, `float32`, seeds 0–4. The total time of the notebook was 2666.3 s: of it, 2651.0 s were spent on the 15 final trainings and 1.11 s on the smoke run. The total is measured from the import cell, so the installation of PyG in the first code cell is not included; the same quantities are stored in the field `timing_seconds` of config.json. Colab runtimes differ in their hardware and software, so on another runtime or machine the times and the last digits of the numbers can differ. This information is needed for reproduction and is not part of the scientific result.
 
 ## Summary: what is established and what remains open
 
-**Established by measurements (previous local run).** The own two-layer GCN, built without changes from the layer of stage 03, was trained by a protocol fixed in advance on three Planetoid graphs with five seeds. The checkpoint selection depended only on the validation cross-entropy, and the test accuracy was computed exactly 15 times – once per run after restoring. The smoke run did without test. The restored checkpoints reproduced their metrics with zero difference in all runs.
+**Established by the saved run.** The custom two-layer GCN, built without changes from the layer of stage 03, was trained by a protocol fixed in advance on three Planetoid graphs with five seeds. The checkpoint selection depended only on the validation cross-entropy, and the test accuracy was computed exactly 15 times – once per run after restoring. The smoke run did without test. The restored checkpoints reproduced their metrics with zero difference in all runs.
 
 Test accuracy, mean ± sample SD over five seeds:
 
 | Graph | test accuracy, % |
 |---|---:|
-| Cora | 82.26 ± 0.48 |
+| Cora | 82.24 ± 0.50 |
 | CiteSeer | 70.62 ± 0.18 |
 | PubMed | 79.46 ± 0.27 |
 
-**Remains open.** The stage does not establish the benefit of graph aggregation compared with a model without the graph, the robustness of the result to other splits, the influence of individual settings (dropout, weight decay, patience, feature normalization) or the cause of the late minima of the validation CE. The accuracy is not compared with the literature as a target. The saved Colab run of the same source, compared at the end of section 9, agrees with these results up to one Cora test node and does not answer these open questions.
+**Remains open.** The stage does not establish the benefit of graph aggregation compared with a model without the graph, the robustness of the result to other splits, the influence of individual settings (dropout, weight decay, patience, feature normalization) or the cause of the late minima of the validation CE. The accuracy is not compared with the literature as a target.
 
-**How the result is used further.** According to the scientific plan of the project, the GCN results of this stage are to be reused with the unchanged protocol in the comparison of the own GCN with an own MLP; this comparison has not been performed yet. Before it, [stage 05](../05-roman-overview/README.md) describes Roman-empire – a graph to whose features the normalization rule of this stage is not applicable.
+**How the result is used further.** According to the scientific plan of the project, the GCN of this stage is to be reused with the unchanged protocol in a comparison of the custom GCN with a custom MLP; this comparison is not part of the present stage. Before it, [stage 05](../05-roman-overview/README.md) describes Roman-empire – a graph to whose features the normalization rule of this stage is not applicable.

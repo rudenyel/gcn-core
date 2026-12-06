@@ -1,0 +1,80 @@
+{
+  "stage": "04-gcn-training",
+  "datasets": [
+    "Cora",
+    "CiteSeer",
+    "PubMed"
+  ],
+  "split": "public",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "model": {
+    "layers": 2,
+    "hidden": 16,
+    "bias": true,
+    "init": "xavier_uniform weights, zero bias",
+    "dropout": 0.5,
+    "dropout_positions": "input of layer 1 and of layer 2, training mode only",
+    "activation": "ReLU after layer 1",
+    "output": "logits"
+  },
+  "loss": "cross-entropy on logits of training nodes",
+  "optimizer": {
+    "name": "Adam",
+    "lr": 0.01,
+    "weight_decay_first_layer_weight": 0.0005,
+    "weight_decay_other_parameters": 0.0
+  },
+  "stopping": {
+    "max_epochs": 1000,
+    "patience": 100,
+    "criterion": "validation cross-entropy, strict decrease; ties keep the earlier checkpoint",
+    "checkpoint": "deep copy of state_dict, restored before the single test evaluation"
+  },
+  "features": "row-sum normalization of non-negative features; zero rows stay zero",
+  "operator": "S = D~^(-1/2) (A + I) D~^(-1/2), sparse COO, float32",
+  "reused_definitions": {
+    "notebook": "03-gcn-layer/03_gcn_layer_check.ipynb",
+    "cell_index": 7,
+    "cell_id": "cell-08",
+    "source_sha256": "6da8be10cb38f81192ffb01b545e7f1d391f942ce5062c28c1b1b2357a9d9707",
+    "changed": false
+  },
+  "dtype": "torch.float32",
+  "device": "cpu",
+  "check_tol": 1e-06,
+  "smoke": {
+    "dataset": "Cora",
+    "seed": 0,
+    "max_epochs": 10,
+    "test_evaluations": 0
+  },
+  "test_evaluations": 15,
+  "data": {
+    "reader": "torch_geometric.datasets.Planetoid",
+    "root": "data/Planetoid",
+    "split": "public"
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cpu",
+    "torch_geometric": "2.8.1",
+    "numpy": "2.4.6",
+    "matplotlib": "3.10.0",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "cpu_count": 2,
+    "torch_threads": 1
+  },
+  "timing_seconds": {
+    "smoke": 1.112428465999983,
+    "final_runs_training": 2651.038450158996,
+    "notebook_until_save": 2666.2678529639998
+  }
+}

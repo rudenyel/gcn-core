@@ -1,0 +1,308 @@
+[
+  {
+    "graph": "Cora",
+    "class_id": 0,
+    "class_name": "Theory",
+    "n_c": 351,
+    "share_n_c_over_N": 0.129615952732644,
+    "D_c": 1527,
+    "q_c": 0.14465706707086018
+  },
+  {
+    "graph": "Cora",
+    "class_id": 1,
+    "class_name": "Reinforcement_Learning",
+    "n_c": 217,
+    "share_n_c_over_N": 0.08013293943870015,
+    "D_c": 1029,
+    "q_c": 0.09748010610079576
+  },
+  {
+    "graph": "Cora",
+    "class_id": 2,
+    "class_name": "Genetic_Algorithms",
+    "n_c": 418,
+    "share_n_c_over_N": 0.15435745937961595,
+    "D_c": 1826,
+    "q_c": 0.17298219022356953
+  },
+  {
+    "graph": "Cora",
+    "class_id": 3,
+    "class_name": "Neural_Networks",
+    "n_c": 818,
+    "share_n_c_over_N": 0.3020679468242245,
+    "D_c": 2838,
+    "q_c": 0.26885183781735505
+  },
+  {
+    "graph": "Cora",
+    "class_id": 4,
+    "class_name": "Probabilistic_Methods",
+    "n_c": 426,
+    "share_n_c_over_N": 0.15731166912850814,
+    "D_c": 1592,
+    "q_c": 0.15081470253884047
+  },
+  {
+    "graph": "Cora",
+    "class_id": 5,
+    "class_name": "Case_Based",
+    "n_c": 298,
+    "share_n_c_over_N": 0.11004431314623338,
+    "D_c": 1086,
+    "q_c": 0.1028798787419477
+  },
+  {
+    "graph": "Cora",
+    "class_id": 6,
+    "class_name": "Rule_Learning",
+    "n_c": 180,
+    "share_n_c_over_N": 0.06646971935007386,
+    "D_c": 658,
+    "q_c": 0.0623342175066313
+  },
+  {
+    "graph": "CiteSeer",
+    "class_id": 0,
+    "class_name": "AI",
+    "n_c": 264,
+    "share_n_c_over_N": 0.0793507664562669,
+    "D_c": 532,
+    "q_c": 0.05843585237258348
+  },
+  {
+    "graph": "CiteSeer",
+    "class_id": 1,
+    "class_name": "ML",
+    "n_c": 590,
+    "share_n_c_over_N": 0.17733694018635407,
+    "D_c": 1420,
+    "q_c": 0.15597539543057998
+  },
+  {
+    "graph": "CiteSeer",
+    "class_id": 2,
+    "class_name": "IR",
+    "n_c": 668,
+    "share_n_c_over_N": 0.2007814848211602,
+    "D_c": 2657,
+    "q_c": 0.29184973637961337
+  },
+  {
+    "graph": "CiteSeer",
+    "class_id": 3,
+    "class_name": "DB",
+    "n_c": 701,
+    "share_n_c_over_N": 0.21070033062819357,
+    "D_c": 1647,
+    "q_c": 0.18090949033391915
+  },
+  {
+    "graph": "CiteSeer",
+    "class_id": 4,
+    "class_name": "Agents",
+    "n_c": 596,
+    "share_n_c_over_N": 0.17914036669672379,
+    "D_c": 1733,
+    "q_c": 0.19035588752196836
+  },
+  {
+    "graph": "CiteSeer",
+    "class_id": 5,
+    "class_name": "HCI",
+    "n_c": 508,
+    "share_n_c_over_N": 0.15269011121130147,
+    "D_c": 1115,
+    "q_c": 0.12247363796133567
+  },
+  {
+    "graph": "PubMed",
+    "class_id": 0,
+    "class_name": "Diabetes Mellitus, Experimental",
+    "n_c": 4103,
+    "share_n_c_over_N": 0.20809453770857636,
+    "D_c": 15818,
+    "q_c": 0.17843606172728094
+  },
+  {
+    "graph": "PubMed",
+    "class_id": 1,
+    "class_name": "Diabetes Mellitus Type 2",
+    "n_c": 7739,
+    "share_n_c_over_N": 0.39250393061824823,
+    "D_c": 34161,
+    "q_c": 0.38535556357729445
+  },
+  {
+    "graph": "PubMed",
+    "class_id": 2,
+    "class_name": "Diabetes Mellitus Type 1",
+    "n_c": 7875,
+    "share_n_c_over_N": 0.39940153167317544,
+    "D_c": 38669,
+    "q_c": 0.4362083746954246
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 0,
+    "class_name": null,
+    "n_c": 944,
+    "share_n_c_over_N": 0.04165563498367311,
+    "D_c": 4119,
+    "q_c": 0.06254745345764874
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 1,
+    "class_name": null,
+    "n_c": 3163,
+    "share_n_c_over_N": 0.13957285323448945,
+    "D_c": 9988,
+    "q_c": 0.15166884319859084
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 2,
+    "class_name": null,
+    "n_c": 3133,
+    "share_n_c_over_N": 0.13824905127526255,
+    "D_c": 9440,
+    "q_c": 0.14334740486530811
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 3,
+    "class_name": null,
+    "n_c": 2502,
+    "share_n_c_over_N": 0.11040508339952343,
+    "D_c": 6137,
+    "q_c": 0.09319099826889786
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 4,
+    "class_name": null,
+    "n_c": 2487,
+    "share_n_c_over_N": 0.10974318241990998,
+    "D_c": 5541,
+    "q_c": 0.08414067482613054
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 5,
+    "class_name": null,
+    "n_c": 1359,
+    "share_n_c_over_N": 0.05996822875297855,
+    "D_c": 4836,
+    "q_c": 0.07343517478057521
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 6,
+    "class_name": null,
+    "n_c": 1244,
+    "share_n_c_over_N": 0.05489365457594211,
+    "D_c": 3579,
+    "q_c": 0.05434749597594679
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 7,
+    "class_name": null,
+    "n_c": 1080,
+    "share_n_c_over_N": 0.04765687053216839,
+    "D_c": 2569,
+    "q_c": 0.03901053846387463
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 8,
+    "class_name": null,
+    "n_c": 852,
+    "share_n_c_over_N": 0.03759597564204395,
+    "D_c": 2900,
+    "q_c": 0.04403680869802897
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 9,
+    "class_name": null,
+    "n_c": 789,
+    "share_n_c_over_N": 0.03481599152766746,
+    "D_c": 1778,
+    "q_c": 0.02699911926382604
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 10,
+    "class_name": null,
+    "n_c": 717,
+    "share_n_c_over_N": 0.0316388668255229,
+    "D_c": 1489,
+    "q_c": 0.022610623500470738
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 11,
+    "class_name": null,
+    "n_c": 445,
+    "share_n_c_over_N": 0.019636395728532346,
+    "D_c": 1019,
+    "q_c": 0.015473623470100525
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 12,
+    "class_name": null,
+    "n_c": 428,
+    "share_n_c_over_N": 0.018886241284970434,
+    "D_c": 1293,
+    "q_c": 0.019634342636741884
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 13,
+    "class_name": null,
+    "n_c": 365,
+    "share_n_c_over_N": 0.016106257170593948,
+    "D_c": 792,
+    "q_c": 0.01202660430649619
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 14,
+    "class_name": null,
+    "n_c": 329,
+    "share_n_c_over_N": 0.014517694819521667,
+    "D_c": 1136,
+    "q_c": 0.017250280924469282
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 15,
+    "class_name": null,
+    "n_c": 319,
+    "share_n_c_over_N": 0.014076427499779366,
+    "D_c": 812,
+    "q_c": 0.012330306435448113
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 16,
+    "class_name": null,
+    "n_c": 312,
+    "share_n_c_over_N": 0.013767540375959756,
+    "D_c": 1348,
+    "q_c": 0.020469523491359675
+  },
+  {
+    "graph": "Roman-empire",
+    "class_id": 17,
+    "class_name": null,
+    "n_c": 2194,
+    "share_n_c_over_N": 0.09681404995146059,
+    "D_c": 7078,
+    "q_c": 0.10748018343608588
+  }
+]

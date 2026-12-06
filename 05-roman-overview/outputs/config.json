@@ -1,0 +1,97 @@
+{
+  "stage": "05-roman-overview",
+  "graphs": [
+    "Cora",
+    "CiteSeer",
+    "PubMed",
+    "Roman-empire"
+  ],
+  "training": false,
+  "overview_graph": "self-loops dropped; (u,v), (v,u) and repeated records merged into unique pairs u<v; no self-loops added; data returned by the readers unchanged",
+  "homophily": "h_edge = same-class pairs / m; D_c = sum of degrees in class c; q_c = D_c / (2m); b = sum q_c^2; h_adj = (h_edge - b) / (1 - b); null if m = 0 or 1 - b = 0",
+  "class_matrix": "K[y_u, y_v] += 1 and K[y_v, y_u] += 1 per unique pair; P[c, d] = K[c, d] / D_c, NaN if D_c = 0",
+  "features": "values as returned by the readers, no normalization; L2 norms in float64; zero = exactly 0",
+  "quantiles": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "quantile_method": "linear",
+  "data_readers": {
+    "Planetoid": {
+      "reader": "torch_geometric.datasets.Planetoid",
+      "root": "data/Planetoid",
+      "split": "public",
+      "reader_download_base_url": "https://github.com/kimiyoung/planetoid/raw/master/data"
+    },
+    "Roman-empire": {
+      "reader": "torch_geometric.datasets.HeterophilousGraphDataset",
+      "name": "Roman-empire",
+      "repository": "https://github.com/yandex-research/heterophilous-graphs",
+      "root": "data/HeterophilousGraphDataset",
+      "reader_download_base_url": "https://github.com/yandex-research/heterophilous-graphs/raw/main/data",
+      "splits": "train/val/test masks of shape (N, 10); split i = column i"
+    },
+    "note": "missing files are downloaded by the readers from these branch URLs (no fixed revision); fingerprints.json records the data actually used"
+  },
+  "feature_kind": {
+    "Cora": "binary bag-of-words over 1433 words (stage 01, original release)",
+    "CiteSeer": "binary bag-of-words over 3703 words (stage 02, original release)",
+    "PubMed": "TF/IDF-weighted word vector over 500 words (stage 02, original release)",
+    "Roman-empire": "300 real-valued node features as returned by the PyG reader, with the values of the official archive (dataset README: 300 node features)"
+  },
+  "class_names_source": {
+    "Cora": "stage 01 notebook",
+    "CiteSeer": "stage 02 notebook",
+    "PubMed": "stage 02 notebook",
+    "Roman-empire": "none in the source"
+  },
+  "expected_reference_values": {
+    "sizes": {
+      "Cora": [
+        2708,
+        1433,
+        7
+      ],
+      "CiteSeer": [
+        3327,
+        3703,
+        6
+      ],
+      "PubMed": [
+        19717,
+        500,
+        3
+      ],
+      "Roman-empire": [
+        22662,
+        300,
+        18
+      ]
+    },
+    "roman_unique_edges": 32927
+  },
+  "class_matrix_checks": {
+    "K symmetric": true,
+    "sum K = 2m": true,
+    "row sums of K = D_c": true,
+    "rows of P with D_c > 0 sum to 1": true,
+    "trace(K) / 2m = h_edge": true,
+    "b recomputed from K row sums": true
+  },
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "torch": "2.14.1+cpu",
+    "torch_geometric": "2.8.1",
+    "matplotlib": "3.10.0",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 2
+  },
+  "timing_seconds": {
+    "notebook_until_save": 9.196007533000738
+  }
+}

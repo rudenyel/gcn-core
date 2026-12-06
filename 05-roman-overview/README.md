@@ -1,35 +1,46 @@
 # Stage 05. Roman-empire and the three Planetoid graphs: a compact data overview
 
-This guide accompanies [05_roman_overview.ipynb](05_roman_overview.ipynb). The notebook is written in English and remains the main executable material; the guide explains the theory needed to read it and goes through all sections of the notebook in the same order. All numbers below come from a previous local run of this study with the same protocol on a CPU and from the files that run wrote to the outputs folder. The current version was checked against the saved results of a run in Google Colab on a CPU runtime. The distributed notebook is saved without cell outputs; the numbers of the guide remain an example from the previous local run. The previous run read the Roman-empire archive directly, while the current version obtains Roman-empire with the standard PyG reader; therefore the data schema and the edge-record table of Roman-empire below are described by the reader code, and the numbers of the previous run that depend on the format are marked as a historical example.
+This guide accompanies the notebook [05_roman_overview.ipynb](05_roman_overview.ipynb). The notebook is written in English and is the main executable material; the guide explains the theory needed to read it and goes through all sections of the notebook in the same order. The notebook was run in Google Colab on a CPU runtime and is saved together with its cell outputs; the folder [outputs](outputs) holds the files written by the same run. All numbers, tables and figures of this guide are taken from this saved run – from the cell outputs of the notebook and from the files in `outputs`.
 
-Stages 01 and 02 described the three Planetoid citation graphs – Cora, CiteSeer and PubMed ([stage 01 guide](../01-cora-baseline/README.md), [stage 02 guide](../02-citeseer-pubmed-overview/README.md)). Stage 03 implemented a GCN layer ([stage 03 guide](../03-gcn-layer/README.md)), and stage 04 trained the own two-layer GCN on these graphs ([stage 04 guide](../04-gcn-training/README.md)). Stage 05 introduces the fourth dataset of the project, Roman-empire, and compares it with the three Planetoid graphs **before** any model is trained on it.
+Stages 01 and 02 described the three Planetoid citation graphs – Cora, CiteSeer and PubMed ([stage 01 guide](../01-cora-baseline/README.md), [stage 02 guide](../02-citeseer-pubmed-overview/README.md)). Stage 03 implemented a GCN layer ([stage 03 guide](../03-gcn-layer/README.md)), and stage 04 trained a custom two-layer GCN on these graphs ([stage 04 guide](../04-gcn-training/README.md)). Stage 05 introduces the fourth dataset of the project, Roman-empire, and compares it with the three Planetoid graphs **before** any model is trained on it.
 
 The stage only describes the data. There is no model, loss function, optimizer, inference or accuracy. The features are described as stored; the way to prepare them for a future model is not chosen here. The labels of all nodes enter the homophily statistics and the class matrix – this is a fixed description of the datasets, not a model setting and not a test evaluation.
 
 From this guide the reader will learn:
 
-- what is known about Roman-empire from the saved source and what cannot be inferred from it;
+- what is known about Roman-empire from its source and what cannot be inferred from it;
 - how a completely zero feature row differs from a zero entry and why the signs of the features matter for Roman-empire;
 - how one undirected link relates to the edge records in `edge_index`, and what $m$, $2m$, a degree and an isolated node are;
 - how edge homophily and degree-adjusted homophily are computed and why the adjustment uses the degree volumes $D_c$ rather than the shares of nodes;
 - how the class matrix $K$ and its row-normalized version $P$ are built, and why $P$ is not symmetric;
 - how the ten official splits of Roman-empire differ from the single public split of Planetoid.
 
-The introductory cell of the notebook states the goal (to describe Roman-empire next to Cora, CiteSeer and PubMed: size and edges, raw features, degrees, class frequencies, two kinds of homophily, the class matrix and the ten splits), the scope (description of the data only; the row normalization rule of stage 04 is not applied to the signed Roman-empire features) and the data (all four graphs are read with standard PyG readers: Planetoid from `data/Planetoid`, Roman-empire with the class `HeterophilousGraphDataset` from `data/HeterophilousGraphDataset`; on the first run each reader downloads its missing files and then keeps its raw and processed files). A separate paragraph gives the time of the full overview: in the previous local run about 12 seconds once the data were present. The last paragraph of the cell lists the 13 sections and the closing cells; below they are discussed in the same order.
+## Opening and running the notebook
+
+There are two ways to use the notebook.
+
+- **Read the saved run.** Open [05_roman_overview.ipynb](05_roman_overview.ipynb) on GitHub: every code cell shows the output it produced in Colab, including the tables and the three figures. The files of the [outputs](outputs) folder can be opened next to it.
+- **Run it yourself.** Open the notebook in Google Colab with the link [Open in Colab](https://colab.research.google.com/drive/13dw9O5J5bJWQO0ZFYpzZv9kmnOQJwJXq?usp=drive_link), choose **File → Save a copy in Drive** to work in your own copy, keep a CPU runtime (**Runtime → Change runtime type**) and choose **Runtime → Run all**. Alternatively, download the notebook file from GitHub, choose **File → Upload notebook** in Colab and select the downloaded file. The first code cell installs PyTorch Geometric 2.8.1 in Colab; the readers of section 4 download the Planetoid files into `data/Planetoid` and the Roman-empire files into `data/HeterophilousGraphDataset`, and the results are written to `05-roman-overview/outputs` below the current folder of the runtime. These files stay in the runtime; download them if you want to keep them.
+
+The overview trains no models and runs quickly. The saved run reports a total time of 9.2 s; its output contains the `Processing...` and `Done!` messages of the Roman-empire reader but no download messages, and the saved outputs do not establish which data files were already present in the runtime before the run. Downloading missing files, the files already kept by the readers and the state of the runtime can all affect the running time, so 9.2 s is not a guaranteed time for a fresh runtime. Details are given in the section "Library versions and environment". Running the notebook locally is described in the [root README](../README.md).
+
+## The introductory cell of the notebook
+
+The introductory cell states the goal: to describe Roman-empire next to Cora, CiteSeer and PubMed – size and edges, raw features (zeros, signs, row norms), degrees, class frequencies, two kinds of homophily, the class matrix and the ten official splits. The scope is the description of the data only: nothing is trained or evaluated, no normalization for a future model is chosen, and in particular the row normalization rule of stage 04 is not applied to the signed Roman-empire features. The data paragraph says that all four graphs are read with standard PyG readers: Planetoid from `data/Planetoid` with the public split, Roman-empire with the class `HeterophilousGraphDataset` from `data/HeterophilousGraphDataset`, with data from the official repository of Platonov et al. (2023); on the first run each reader downloads its missing files and then keeps its raw and processed files. A separate paragraph gives an indicative running time once the data are present. The last paragraph lists the 13 sections and the closing cells; below they are discussed in the same order.
 
 ## Theoretical background of the overview
 
 ### What is known about Roman-empire from the source
 
-Roman-empire is one of the datasets of the paper by Platonov and co-authors (ICLR 2023) on evaluating graph neural networks on heterophilous graphs. The data are published in the official repository yandex-research/heterophilous-graphs; the notebook obtains them with the standard PyG reader `HeterophilousGraphDataset`. Note on the source: the repository README, read at commit `a431395582e929d88271309716bea4fe24ce6318` when an earlier version of this guide was prepared, describes Roman-empire as a word dependency graph built from the Roman Empire article of the English Wikipedia and gives the summary: 22662 nodes, 32927 edges, 300 node features, 18 classes. It also states that the datasets are stored as undirected: in the source archive each edge is written once. The PyG reader takes the file from the main branch of the repository, not from a fixed commit, and adds the reverse orientation to every edge during processing; this is a property of the representation format, not of the graph itself.
+Roman-empire is one of the datasets of the paper by Platonov and co-authors (ICLR 2023) on evaluating graph neural networks on heterophilous graphs. The data are published in the official repository yandex-research/heterophilous-graphs; the notebook obtains them with the standard PyG reader `HeterophilousGraphDataset`. The README of the repository (cited here at commit `a431395582e929d88271309716bea4fe24ce6318`) describes Roman-empire as a word dependency graph built from the Roman Empire article of the English Wikipedia and gives the summary: 22662 nodes, 32927 edges, 300 node features, 18 classes. It also states that the datasets are stored as undirected, with each edge written once in the source archive. The PyG reader downloads the file from the main branch of the repository, not from a fixed commit, and its `edge_index` lists both orientations of every edge; this is a property of the representation format, not of the graph itself.
 
-It is important what the source does **not** report. The saved README does not describe how the 300 features were obtained: the number of features by itself establishes neither the model nor the algorithm that produced them. The source gives no names for the 18 classes, so the notebook denotes the classes only by the numbers 0–17. The license file of the repository states the MIT License and Copyright (c) 2023-present Yandex Research; the README does not specify whether this license covers the data files, and no conclusion about the rights to the data is drawn here. Anything beyond this that could be said about the origin of the features, the classes or the license is not confirmed in the project.
+It is important what the source does **not** report. The README does not describe how the 300 features were obtained: the number of features by itself establishes neither the model nor the algorithm that produced them. The source gives no names for the 18 classes, so the notebook denotes the classes only by the numbers 0–17. The license file of the repository states the MIT License and Copyright (c) 2023-present Yandex Research; the README does not specify whether this license covers the data files, and no conclusion about the rights to the data is drawn here. Anything beyond this that could be said about the origin of the features, the classes or the license is not established by the notebook or its source.
 
 ### Features as stored: zeros, signs, norms and quantiles
 
-The feature matrix $X$ has size $N \times F$: a row is a node, a column is a feature. For Roman-empire this is $22662 \times 300$, type `float32`; the PyG reader passes the values of the source archive without changes. The notebook describes it without any normalization.
+The feature matrix $X$ has size $N \times F$: a row is a node, a column is a feature. For Roman-empire this is $22662 \times 300$, type `float32`, with the values returned by the PyG reader. The notebook describes it without any normalization.
 
-**A zero entry and a zero row are different things.** A zero entry is a single coordinate exactly equal to 0. A zero row is a node whose **all** coordinates are exactly 0, that is a node without any information from the features. The binary features of Cora have about 98.7 percent zero entries, because each paper contains only a small part of the vocabulary, but there are no zero rows. Roman-empire, on the contrary, has very few zero entries but 62 completely zero rows. The word "zero" in the notebook table always means exact equality to zero, not a small value.
+**A zero entry and a zero row are different things.** A zero entry is a single coordinate exactly equal to 0. A zero row is a node whose **all** coordinates are exactly 0, that is a node without any information from the features. The binary features of Cora have about 98.73 percent zero entries, because each paper contains only a small part of the vocabulary, but there are no zero rows. Roman-empire, on the contrary, has very few zero entries but 62 completely zero rows. The word "zero" in the notebook table always means exact equality to zero, not a small value.
 
 **Signs.** The Planetoid features are non-negative: binary word indicators in Cora and CiteSeer, TF/IDF weights in PubMed. The Roman-empire features are real-valued and signed: about 50.09 percent of the entries are negative. This leads to a practical limitation: the rule of stage 04 "divide a row by its sum" is not defined for them, since the sum of a signed row can be close to zero or negative. The notebook keeps the negative values as they are and chooses no preparation rule.
 
@@ -51,9 +62,9 @@ that is, a linear interpolation between two neighbouring ordered values is taken
 
 ### Edges: edge_index records, unordered pairs and degrees
 
-The edge records depend on the format of the source and on the loader. Planetoid writes each undirected link as two columns of `edge_index`: $(u, v)$ and $(v, u)$. The Roman-empire source archive writes each edge once, but the PyG reader adds the reverse orientation during processing, and in the resulting `edge_index` each edge is also represented by two records. The number of records therefore describes the format, not the graph: with another loader the same graph could give half or twice as many records.
+A PyG graph stores its links as `edge_index`, an integer array of shape (2, E): column $j$ is one directed record $(u, v)$ – source $u$, target $v$. Both readers of this notebook return every undirected link as two columns, $(u, v)$ and $(v, u)$. For Roman-empire the source archive writes each edge once, and the PyG reader adds the reverse orientation, so its `edge_index` also lists each edge twice. The number of records therefore describes the format, not the graph: with another loader the same graph could give half as many records.
 
-Therefore the notebook reduces each graph to one **overview graph**: input self-loops $(u, u)$ are dropped, and the records $(u, v)$, $(v, u)$ and their repeats become one unordered pair $\lbrace u,v \rbrace$ with $u<v$. The number of such pairs is $m$, the number of edges of the overview graph. The **degree** $d_i$ of node $i$ is the number of pairs in which it takes part. Each pair adds one to each of its two ends, so the sum of all degrees equals $2m$. An **isolated** node has degree 0. The data obtained from the reader are not changed by this: the overview graph is a derived representation for counting.
+Therefore the notebook reduces each graph to one **overview graph**: input self-loops $(u, u)$ are dropped, and the records $(u, v)$, $(v, u)$ and their repeats become one unordered pair $\lbrace u,v \rbrace$ with $u<v$. The number of such pairs is $m$, the number of edges of the overview graph. The **degree** $d_i$ of node $i$ is the number of pairs in which it takes part. Each pair adds one to each of its two ends, so the sum of all degrees equals $2m$. An **isolated** node has degree 0. The data obtained from the readers are not changed by this: the overview graph is a derived representation for counting.
 
 The overview graph differs from the operator $S$ of the stage 04 model. In $S$ exactly one self-loop is added to every node, so the degree there equals $\widetilde{d}_i = d_i + 1$, and even an isolated node has $\widetilde{d}_i = 1$. In the overview of stage 05 no self-loops are added anywhere. The relation between the two representations is visible in the number of nonzero entries: $S$ contains $2m + N$ nonzero values. For Cora this is $10556 + 2708 = 13264$ – exactly the number printed in section 5 of the [stage 04 guide](../04-gcn-training/README.md).
 
@@ -75,9 +86,9 @@ $$
 
 $D_c$ is the **degree volume** of class $c$: how many edge ends belong to nodes of this class. $q_c$ is the share of edge ends of class $c$ among all $2m$ ends; the sum of $q_c$ over the classes equals 1. $b$ is the value with which $h_{\mathrm{edge}}$ is compared, and $h_{\mathrm{adj}}$ is the **degree-adjusted homophily**.
 
-The meaning of $b$ is easiest to understand through a thought model. Suppose each of the two ends of an edge independently belonged to class $c$ with probability $q_c$. Then both ends would be in the same class with probability $\sum_c q_c^2 = b$. Hence $h_{\mathrm{adj}} = 0$ means "there are as many within-class edges as such a model would give", $h_{\mathrm{adj}} = 1$ means that all edges are within a class, and a negative value means that there are **fewer** within-class edges than in this model. This is an explanation of the formula; the notebook performed no random permutations of edges, and the word "random" here does not describe a performed experiment.
+The meaning of $b$ is easiest to understand through a thought model. Suppose each of the two ends of an edge independently belonged to class $c$ with probability $q_c$. Then both ends would be in the same class with probability $\sum_c q_c^2 = b$. Hence $h_{\mathrm{adj}} = 0$ means "there are as many within-class edges as such a model would give", $h_{\mathrm{adj}} = 1$ means that all edges are within a class, and a negative value means that there are **fewer** within-class edges than in this model. This is an explanation of the formula; the notebook performs no random permutations of edges, and the word "random" here does not describe a performed experiment.
 
-**Why $q_c$ and not $n_c/N$.** The share of nodes $n_c/N$ answers the question of how often a class occurs among the nodes. The share of edge ends $q_c$ also takes into account how well connected the nodes of this class are. In Roman-empire class 0 makes up 4.17 percent of the nodes but 6.25 percent of the edge ends (the mean degree of its nodes is about 4.4), while class 3 makes up 11.04 percent of the nodes and only 9.32 percent of the ends (mean degree about 2.5). Since $h_{\mathrm{edge}}$ is computed over edges, it should be compared with a quantity of the same kind, that is one built from edge ends.
+**Why $q_c$ and not $n_c/N$.** The share of nodes $n_c/N$ answers the question of how often a class occurs among the nodes. The share of edge ends $q_c$ also takes into account how well connected the nodes of this class are. In Roman-empire class 0 makes up 4.17 percent of the nodes but 6.25 percent of the edge ends (the mean degree of its nodes is $4119/944 \approx 4.4$), while class 3 makes up 11.04 percent of the nodes and only 9.32 percent of the ends ($6137/2502 \approx 2.5$). Since $h_{\mathrm{edge}}$ is computed over edges, it should be compared with a quantity of the same kind, that is one built from edge ends.
 
 **Degenerate cases.** If there are no edges ($m = 0$), the share $h_{\mathrm{edge}}$ is undefined: there is nothing to divide by. If all edge ends belong to one class, $b = 1$ and the denominator $1 - b$ is zero, so $h_{\mathrm{adj}}$ is undefined. The notebook stores such values as null, not as 0: zero would be a false number. Negative values of $h_{\mathrm{adj}}$ are kept unchanged.
 
@@ -104,7 +115,7 @@ If a class had no edge ends ($D_c = 0$), its row of $P$ would be undefined; the 
 
 ### Splits: ten official ones versus one public split
 
-Each Planetoid graph has one **public split**: 20 training nodes per class, 500 validation and 1000 test nodes; the remaining nodes belong to no mask. Roman-empire has ten **official splits**, and each divides all 22662 nodes into train, validation and test in proportions of about 50/25/25 percent. Ten splits will make it possible in the future to evaluate a model on different sets of nodes rather than on one. In the source archive split $i$ is a row of the mask arrays of shape (10, N); the PyG reader transposes them into masks of shape (N, 10), and split $i$ becomes column $i$. The notebook reads the masks by columns; the sets of nodes themselves do not change.
+Each Planetoid graph has one **public split**: 20 training nodes per class, 500 validation and 1000 test nodes; the remaining nodes belong to no mask. Roman-empire has ten **official splits**, and each divides all 22662 nodes into train, validation and test in proportions of about 50/25/25 percent. Ten splits make it possible to evaluate a future model on different sets of nodes rather than on one. The PyG reader returns the masks `train_mask`, `val_mask` and `test_mask` of shape (N, 10): split $i$ is column $i$ of the three masks. The notebook reads the masks by columns and does not change them.
 
 Each mask is identified by the SHA-256 of its values as `uint8` (one byte per node in node order) – the same format as in the fingerprints of stage 04. Equal hashes mean that the masks are equal element by element.
 
@@ -112,11 +123,11 @@ In this stage the masks are only described: no model is trained or evaluated on 
 
 ## 1. Setup
 
-The markdown cell sets three conventions. The expected sizes are taken from the protocol (for Roman-empire from the dataset README and the PyG reader); if a measured value differs, the notebook stops instead of accepting it silently. Quantiles are computed with NumPy's `linear` rule. The class names of the Planetoid graphs are taken from the notebooks of stages 01 (Cora) and 02 (CiteSeer, PubMed); the Roman-empire source gives no class names, so its classes are shown only by number.
+The markdown cell sets three conventions. The expected sizes are reference values of the input protocol (for Roman-empire from the dataset README and the PyG reader); if a measured value differs, the notebook stops instead of accepting it silently. Quantiles are computed with NumPy's `linear` rule. The class names of the Planetoid graphs are those of the notebooks of stages 01 (Cora) and 02 (CiteSeer, PubMed); the Roman-empire source gives no class names, so its classes are shown only by number.
 
-At the end of this markdown cell it is stated that the next code cell installs PyTorch Geometric 2.8.1 only in Google Colab. This is the same cell as in the notebooks of stages 01–02: `import sys` and, if the module `google.colab` is loaded, the command `%pip install torch_geometric==2.8.1`; the other libraries are already installed in Colab. Nothing is installed in the local project environment.
+At the end of this markdown cell it is stated that the next code cell installs PyTorch Geometric 2.8.1 only in Google Colab. This is the same cell as in the notebooks of stages 01–02: `import sys` and, if the module `google.colab` is loaded, the command `%pip install torch_geometric==2.8.1`; PyTorch, NumPy and Matplotlib are already installed in Colab. Nothing is installed in a local project environment. In the saved run pip reported that `torch_geometric==2.8.1` and all its dependencies were already installed in the Colab Python installation (`/usr/local/lib/python3.13/dist-packages`).
 
-The next code cell imports the libraries (including the classes `Planetoid` and `HeterophilousGraphDataset` from `torch_geometric.datasets`) and records the start time. In the previous run the import output contained two warnings – a TqdmWarning and a FutureWarning about the deprecated `torch.jit.script`; they are not errors and do not affect the computations. Their text shows the path to the Python environment in which the notebook was run; the code does not depend on this path.
+The next code cell imports the libraries – including the classes `Planetoid` and `HeterophilousGraphDataset` from `torch_geometric.datasets` – and records the start time used for the total time at the end of the notebook. In the saved run this cell printed nothing.
 
 Then a code cell defines the constants:
 
@@ -124,18 +135,18 @@ Then a code cell defines the constants:
 - `ROMAN_PYG_KEYS` – the six expected attributes of the `Data` object returned by the reader: `edge_index`, `test_mask`, `train_mask`, `val_mask`, `x`, `y`;
 - `ROMAN_READER` – the reader class `torch_geometric.datasets.HeterophilousGraphDataset`, the dataset name `Roman-empire` and the address of the official repository; the notebook neither sets nor checks the size and SHA-256 of the archive;
 - `QUANTILES` and `QUANTILE_METHOD = "linear"`;
-- `FEATURE_KIND` – a description of the kind of features: a binary bag of words over 1433 and 3703 words (Cora, CiteSeer), a TF/IDF vector over 500 words (PubMed), and "300 real-valued features as returned by the PyG reader, with the values of the official archive" (Roman-empire). The wording for Roman-empire deliberately does not name the way the features were obtained;
+- `FEATURE_KIND` – a description of the kind of features: a binary bag of words over 1433 and 3703 words (Cora, CiteSeer), a TF/IDF vector over 500 words (PubMed), and "300 real-valued node features as returned by the PyG reader, with the values of the official archive" (Roman-empire). The wording for Roman-empire deliberately does not name the way the features were obtained;
 - `CLASS_NAMES` – the class names of the Planetoid graphs and `None` for Roman-empire.
 
-In the previous run the output printed the library versions (Python 3.12.15, NumPy 2.5.4, PyTorch 2.14.1+cpu, PyG 2.8.1, Matplotlib 3.11.2), the list of graphs, the quantiles and the source of Roman-empire; instead of a commit the current version prints the reader class and the address from which it downloads missing files.
+In the saved run the cell printed the library versions (Python 3.13.18, NumPy 2.4.6, PyTorch 2.14.1+cpu, PyG 2.8.1, Matplotlib 3.10.0), the list of graphs, the quantiles with the rule `linear`, and the Roman-empire reader together with the address from which it downloads missing files: `https://github.com/yandex-research/heterophilous-graphs/raw/main/data`.
 
 ## 2. Data paths
 
 All paths are relative to the project root. The function `find_project_root` takes as the root the folder that contains the stage folder `05-roman-overview`: the current folder when started from the project root, or the folder one level up when started from `05-roman-overview`. In both cases the same `data` and `outputs` are used. In a fresh Google Colab runtime the current folder (`/content`) serves as the root. Absolute paths are not used.
 
-Both sets of files are read in section 4: Planetoid from `data/Planetoid`, Roman-empire from `data/HeterophilousGraphDataset` (the reader keeps there the folder `roman_empire` with the subfolders `raw` and `processed`). Each reader downloads missing files on the first run, and on later runs uses the existing raw and processed files (`force_reload=False`). The notebook has no download of its own, no pinning of a commit and no check of the size or SHA-256 of the archive: the data actually used are recorded by the scientific fingerprints written in section 12. The results are written to `05-roman-overview/outputs`.
+Both sets of files are read in section 4: Planetoid from `data/Planetoid`, Roman-empire from `data/HeterophilousGraphDataset` (the reader keeps there the folder `roman_empire` with the subfolders `raw` and `processed`). Each reader downloads missing files on the first run, and on later runs uses the existing raw and processed files (`force_reload=False`). The notebook has no download of its own, no pinning of a commit and no check of the size or SHA-256 of the archive: the data actually used are recorded by the fingerprints written in section 12. The results are written to `05-roman-overview/outputs`.
 
-In the previous run the root was `'..'` (the notebook was started from its own folder). The cell prints the project root, the data folder and the results folder.
+The cell prints the project root, the data folder and the results folder. In the saved Colab run the root was `'.'`, the data folder `data` and the results folder `05-roman-overview/outputs`.
 
 ## 3. Definitions and a hand-checked example
 
@@ -143,7 +154,7 @@ The markdown cell writes down the definitions of the theoretical part: the overv
 
 ### Functions
 
-- `canonical_pairs(src, dst, n)` builds the pairs of the overview graph. Self-loops are dropped with the mask `src == dst`. Each record is encoded by the key $\min(s,t) \cdot n + \max(s,t)$, which is the same for $(u, v)$ and $(v, u)$; `np.unique` on the keys removes repeats and sorts the pairs. The same technique of encoding a pair as a number was used in stages 01 and 03. The function also counts the structure of the records: all records, self-loops, repeated directed records, pairs written in both orientations and in only one. The inverse operation – the integer part and the remainder of dividing the key by $n$ – gives the ends $u<v$.
+- `canonical_pairs(src, dst, n)` builds the pairs of the overview graph. Self-loops are dropped with the mask `src == dst`. Each record is encoded by the key $\min(s,t) \cdot n + \max(s,t)$, which is the same for $(u, v)$ and $(v, u)$; `np.unique` on the keys removes repeats and sorts the pairs. The same technique of encoding a pair as a number is used in stages 01 and 03. The function also counts the structure of the records: all records, self-loops, repeated directed records, pairs written in both orientations and in only one. The inverse operation – the integer part and the remainder of dividing the key by $n$ – gives the ends $u<v$.
 - `degrees(a, b, n)` – `np.bincount` over the union of the ends of all pairs: each end adds one to its node. `minlength=n` keeps isolated nodes with degree 0.
 - `homophily(a, b, y, d, C)` computes $D_c$ with `np.bincount` weighted by the degrees, then $h_{\mathrm{edge}}$, $q_c$, $b$ and $h_{\mathrm{adj}}$. The sum $\sum_c D_c^2$ and $(2m)^2$ are computed as exact Python integers, so the case $b = 1$ is recognized by exact comparison, without rounding error. For $m = 0$ or $1 - b = 0$ the function returns null and the reason.
 - `class_counts` builds $K$ with two calls of `np.add.at`: one adds 1 to the cells $(y_u, y_v)$, the second to $(y_v, y_u)$. `np.add.at` correctly accounts for repeated indices, unlike ordinary indexed assignment.
@@ -179,17 +190,17 @@ $$
 
 Here $P$ is symmetric only because $D_0 = D_1$; in Roman-empire this is not the case.
 
-Two degenerate graphs check the undefined cases. If all four nodes are assigned to one class, $q = (1)$, $b = 1$ and $h_{\mathrm{adj}}$ is undefined (`1 - b = 0`). If there are no edges, $h_{\mathrm{edge}}$ is undefined (`m = 0`). Assertions in the code compare all these values; the output is `all match`, `one class -> h_adj None (1 - b = 0)`, `no edges -> h_edge None (m = 0)`. The example checks that the functions compute exactly what is written in the definitions, before they are applied to the real graphs.
+Two degenerate graphs check the undefined cases. If all four nodes are assigned to one class, $q = (1)$, $b = 1$ and $h_{\mathrm{adj}}$ is undefined (`1 - b = 0`). If there are no edges, $h_{\mathrm{edge}}$ is undefined (`m = 0`). Assertions in the code compare all these values. The saved output consists of two lines: `hand-checked example: m 3, degrees [1, 2, 2, 1], h_edge 2/3, D [3, 3], b 1/2, h_adj 1/3, K [[2, 1], [1, 2]] - all match` and `degenerate cases: one class -> h_adj None (1 - b = 0); no edges -> h_edge None (m = 0)`. The example checks that the functions compute exactly what is written in the definitions, before they are applied to the real graphs.
 
 ## 4. Loading and schema checks
 
 **Planetoid** is loaded in the same way as in stage 04: the standard class `Planetoid` with `split="public"` reads the existing files and downloads the missing ones on the first run. Only the stored tensors are used: the raw features **before** the normalization of stage 04, the labels, `edge_index` and the public masks. All arrays are copied.
 
-**Roman-empire** is loaded in the same way as Planetoid, with a standard PyG class: `HeterophilousGraphDataset(root=..., name="Roman-empire", force_reload=False)`. The reader obtains the source archive itself, processes it into its processed file and returns a `Data` object. The notebook takes `x`, `y`, `edge_index` and the three masks from it and copies them into NumPy arrays; there is no separate reading of the archive in the notebook. `as_boolean` accepts masks of type bool and converts masks of 0 and 1 to bool; any other values would stop the notebook.
+**Roman-empire** is loaded with the standard PyG class `HeterophilousGraphDataset(root=..., name="Roman-empire", force_reload=False)`. The reader obtains the source archive itself, processes it into its processed file and returns a `Data` object with six attributes: the features `x` (N, 300), the labels `y` (N), the edge records `edge_index` (2, E) with both orientations of every edge, and the masks `train_mask`, `val_mask`, `test_mask` of shape (N, 10), one column per official split. The notebook takes these six arrays and copies them into NumPy arrays; there is no separate reading of the archive in the notebook. `as_boolean` accepts masks of type bool and converts masks of 0 and 1 to bool; any other values would stop the notebook.
 
-Checks for Roman-empire: the exact set of attributes of `Data`; the shape of `edge_index` (2, E) with an integer type; the labels are an integer vector of length $N$; masks of shape ($N$, number of splits) and the same number of splits for train, validation and test. For all four graphs: $(N, F, C)$ equal to the expected values; non-negative labels; finite features; non-overlapping masks within each split.
+Checks for Roman-empire: the exact set of attributes of `Data`; the shape of `edge_index` (2, E) with an integer type; the labels are an integer vector of length $N$; masks of shape ($N$, number of splits), the same number of splits for train, validation and test, and exactly 10 splits. For all four graphs: $(N, F, C)$ equal to the expected values; non-negative labels; finite features; non-overlapping masks within each split.
 
-Output of the previous run; the Roman-empire edge format is given for the current reader (the previous version printed the format of the source archive `edges` (32927, 2), int64), and the saved Colab run of the current version printed this format:
+In the saved run the Roman-empire reader printed `Processing...` and `Done!` on the standard error stream; the saved output of the cell contains no download messages. The printed summary:
 
 | Graph | $N$ | $F$ | $C$ | Features | Labels | Edge format | Splits |
 |---|---:|---:|---:|---|---|---|---:|
@@ -198,28 +209,39 @@ Output of the previous run; the Roman-empire edge format is given for the curren
 | PubMed | 19717 | 500 | 3 | float32 | int64 | `edge_index` (2, E), int64 | 1 |
 | Roman-empire | 22662 | 300 | 18 | float32 | int64 | `edge_index` (2, E), int64 | 10 |
 
-The chain "source format – PyG representation – overview graph" for Roman-empire looks as follows. The source NPZ archive (note based on the previous version, which read it directly): `node_features` (22662, 300) float32, `node_labels` (22662,) int64, `edges` (32927, 2) int64 – each edge once, `train_masks`, `val_masks`, `test_masks` – each (10, 22662) bool, split $i$ is row $i$. The PyG representation returned by the reader and printed by the notebook: `x` (N, 300), `y` (N), `edge_index` (2, E) with both orientations of every edge, `train_mask`, `val_mask`, `test_mask` of shape (N, 10), split $i$ is column $i$. The reader does not change the values of the features and labels; only the edge format and the axis order of the masks change. With the previous data `x` (22662, 300) float32, `y` (22662,) int64, `edge_index` (2, 65854) int64 and masks (22662, 10) bool are expected – this expectation from the reader code was confirmed by the saved Colab run of the current version. The overview graph of section 5 does not depend on the format: `canonical_pairs` merges both orientations into one pair, so with the previous data the same 32927 pairs are expected. The saved Colab run of the current version gives exactly these 32927 pairs.
+Below it the cell prints the Roman-empire data as returned by the reader:
+
+| Attribute | Shape | dtype |
+|---|---|---|
+| `edge_index` | (2, 65854) | int64 |
+| `test_mask` | (22662, 10) | bool |
+| `train_mask` | (22662, 10) | bool |
+| `val_mask` | (22662, 10) | bool |
+| `x` | (22662, 300) | float32 |
+| `y` | (22662,) | int64 |
+
+The last line states that the masks have shape (N, 10), that split $i$ is column $i$, and that they are of type bool and read as boolean. The 65854 columns of `edge_index` are records, not edges: section 5 shows that they describe 32927 unique undirected edges.
 
 ## 5. Edges and degrees
 
-For each graph `canonical_pairs` builds the overview graph and `degrees` the degrees; the code checks that the sum of the degrees equals $2m$ and that Roman-empire has exactly 32927 unique edges. The Planetoid numbers in the table are from the previous run; the Roman-empire row describes the PyG representation: it was derived from the reader code with the previous data and confirmed by the saved Colab run of the current version.
+For each graph `canonical_pairs` builds the overview graph and `degrees` the degrees; the code checks that the sum of the degrees equals $2m$ and that Roman-empire has exactly 32927 unique edges. The markdown cell explains why the table separates the records returned by the readers from the pairs $m$. The printed table of the saved run:
 
-| Graph | Records | Self-loops | Repeats | $m$ | $2m$ | In both orientations | In one | Isolated |
+| Graph | PyG records | Self-loops | Repeats | $m$ | $2m$ | In both orientations | In one | Isolated |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Cora | 10556 | 0 | 0 | 5278 | 10556 | 5278 | 0 | 0 |
 | CiteSeer | 9104 | 0 | 0 | 4552 | 9104 | 4552 | 0 | 48 |
 | PubMed | 88648 | 0 | 0 | 44324 | 88648 | 44324 | 0 | 0 |
-| Roman-empire (PyG reader) | 65854 | 0 | 0 | 32927 | 65854 | 32927 | 0 | 0 |
+| Roman-empire | 65854 | 0 | 0 | 32927 | 65854 | 32927 | 0 | 0 |
 
 How to read the table:
 
-- All graphs have exactly $2m$ records, and every pair is written in both orientations. For Planetoid this was measured in the previous run. For Roman-empire it follows from the reader code: the source archive stores each edge once (the previous version, which read the archive directly, measured 32927 records, each pair in one orientation), and the reader adds the reverse orientation, so 65854 records and 32927 pairs in both orientations are expected; the saved Colab run of the current version shows exactly these values. Doubling the records does not double $m$: there are still 32927 edges. In the previous run there were no self-loops or repeats in any graph.
+- All graphs have exactly $2m$ records, and every pair is written in both orientations; there are no self-loops or repeated records. For Roman-empire 65854 records give 32927 pairs: the reader lists each edge twice, but there are still 32927 edges, the reference value of the protocol.
 - After the reduction to pairs all graphs share the same definition of $m$, so the statistics based on $m$ do not depend on the record format.
 - CiteSeer has 48 isolated nodes – a known property of this graph discussed in [stage 02](../02-citeseer-pubmed-overview/README.md). Roman-empire has no isolated nodes.
 
-The edge format matters for a future model: the function `canonical_edge_index` of stage 03 rejects input without reverse records with an error instead of silently symmetrizing it. In the PyG representation the reverse records of Roman-empire are already present; if a future stage read the source archive directly, they would have to be added explicitly (the README also points this out). In this stage $S$ is not built for Roman-empire.
+The edge format matters for a future model: the function `canonical_edge_index` of stage 03 rejects input without reverse records with an error instead of silently symmetrizing it. The `edge_index` returned by the Roman-empire reader already contains both orientations of every edge, as this function requires. In this stage $S$ is not built for Roman-empire.
 
-Degrees of the overview graph (`linear` quantiles):
+Degrees of the overview graph (`linear` quantiles), as printed:
 
 | Graph | min | Q25 | median | Q75 | max | mean |
 |---|---:|---:|---:|---:|---:|---:|
@@ -228,13 +250,13 @@ Degrees of the overview graph (`linear` quantiles):
 | PubMed | 1 | 1.00 | 2.00 | 4.00 | 171 | 4.496 |
 | Roman-empire | 2 | 2.00 | 3.00 | 3.00 | 14 | 2.906 |
 
-The mean degree equals $2m/N$: for Roman-empire $65854/22662 \approx 2.906$. Planetoid has **hubs** – nodes with degree 99–171 at a median of 2–3; the distribution is strongly skewed. In Roman-empire the degrees lie in the narrow range 2–14: every node has at least two neighbours, and with a minimum of 2 and Q75 = 3 about three quarters of the nodes or more have degree exactly 2 or 3. The README gives a mean degree of 2.91, which agrees with the measurement after rounding.
+The mean degree equals $2m/N$: for Roman-empire $65854/22662 \approx 2.906$. Planetoid has **hubs** – nodes with degree 99–171 at a median of 2–3; the distribution is strongly skewed. In Roman-empire the degrees lie in the narrow range 2–14: every node has at least two neighbours, and with a minimum of 2 and Q75 = 3 about three quarters of the nodes or more have degree exactly 2 or 3.
 
 ## 6. Raw features
 
-Statistics of the features as returned by the readers, without normalization ("raw" here means "before any normalization for a model"): the share of exactly zero entries, the number of completely zero rows, the share of negative entries, whether only the values 0 and 1 occur, the minimum and maximum, and the Euclidean norm of the rows in `float64`.
+Statistics of the features as returned by the readers, without normalization ("raw" here means "before any normalization for a model"): the share of exactly zero entries, the number of completely zero rows, the share of negative entries, whether only the values 0 and 1 occur, the minimum and maximum value, and the Euclidean norm of the rows in `float64`. The printed table of the saved run:
 
-| Graph | dtype | Share of zero entries | Zero rows | Share of negative entries | Only 0 and 1 | min | max |
+| Graph | dtype | Share of zero entries | Zero rows | Share of negative entries | Only 0 and 1 | min value | max value |
 |---|---|---:|---:|---:|---|---:|---:|
 | Cora | float32 | 0.9873 | 0 | 0.0000 | yes | 0.0000 | 1.0000 |
 | CiteSeer | float32 | 0.9915 | 15 | 0.0000 | yes | 0.0000 | 1.0000 |
@@ -244,9 +266,10 @@ Statistics of the features as returned by the readers, without normalization ("r
 How to read the table:
 
 - The Planetoid features are sparse: 90–99 percent of the entries are zero. The Roman-empire features are dense: 0.27 percent of the entries are zero.
-- Roman-empire has 62 zero rows, that is $62 \cdot 300 = 18600$ zero entries. In the saved JSON there are exactly 18600 zero entries out of 6798600, so outside these 62 rows the array has no exact zeros. The zero rows are kept as they are: the notebook neither removes nor replaces them.
-- The 15 zero rows of CiteSeer are the nodes without provided features described in stage 02; in stage 04 they stayed zero after the row normalization.
+- Roman-empire has 62 zero rows, that is $62 \cdot 300 = 18600$ zero entries. In dataset_summary.json there are exactly 18600 zero entries out of 6798600, so outside these 62 rows the array has no exact zeros. The zero rows are kept as they are: the notebook neither removes nor replaces them.
+- The 15 zero rows of CiteSeer are the nodes without provided features described in stage 02; in stage 04 they stay zero after the row normalization.
 - The share of negative entries of Roman-empire is 0.5009 (3405561 out of 6798600), the range is from −1.7648 to 2.0824. The negative values are kept; no preparation rule – division by the row sum, column standardization, division by the row norm – is chosen or applied here.
+- The columns min and max describe single **entries** of the feature matrix: the largest PubMed entry is 1.2633. This is not the largest row norm, which is a property of a whole row and is shown in the next table.
 
 Euclidean norms of the rows (`linear` quantiles):
 
@@ -257,11 +280,11 @@ Euclidean norms of the rows (`linear` quantiles):
 | PubMed | 0.2011 | 0.3151 | 0.3707 | 0.4437 | 1.2907 | 0.3895 |
 | Roman-empire | 0.0000 | 0.7633 | 1.0652 | 1.5259 | 6.8186 | 1.4137 |
 
-For binary features the norm equals the square root of the number of ones, so the norms of Cora and CiteSeer are roots of integers. For example, the Cora median $4.4721 \approx \sqrt{20}$: the median paper has 20 vocabulary words; the minimum 1.0000 is a row with one word. The minimum 0 of CiteSeer and Roman-empire comes from the zero rows. The norms of PubMed and Roman-empire are not equal to the root of a number of words: their values are not binary. The last lines of the output repeat the descriptions of the feature kinds from section 1. The scales of the four datasets differ, and the norms are compared only within their own dataset.
+For binary features the norm equals the square root of the number of ones, so the norms of Cora and CiteSeer are roots of integers. For example, the Cora median $4.4721 \approx \sqrt{20}$: the median paper has 20 vocabulary words; the minimum 1.0000 is a row with one word. The minimum 0 of CiteSeer and Roman-empire comes from the zero rows. The norms of PubMed and Roman-empire are not equal to the root of a number of words: their values are not binary. For PubMed the largest row norm is 1.2907, slightly above the largest single entry 1.2633 of the previous table: a norm adds the squares of all entries of a row. The last lines of the output repeat the descriptions of the feature kinds from section 1. The scales of the four datasets differ, and the norms are compared only within their own dataset.
 
 ## 7. Official splits
 
-For each split the notebook computes the sizes and shares of train, validation and test, the coverage (how many nodes are in at least one mask), the number of nodes outside the masks, the overlaps and the SHA-256 of each mask in `uint8` format. `mask_sha256` turns a boolean vector into bytes 0 and 1 and hashes them. The masks are used as returned by the readers: they are not regenerated, shuffled or selected. For Roman-empire the split `split_i` consists of columns $i$ of the three masks of shape (N, 10); the hash is computed over the bytes of this column in node order, so with the previous data it must coincide with the hash of the same mask from the previous run, where it was a row of the array (10, N); in the saved Colab run of the current version the mask hashes coincide with the earlier ones.
+For each split the notebook computes the sizes and shares of train, validation and test, the coverage (how many nodes are in at least one mask), the number of nodes outside the masks, the overlaps and the SHA-256 of each mask in `uint8` format. `mask_sha256` turns a boolean vector into bytes 0 and 1 and hashes them. The masks are used as returned by the readers: they are not regenerated, shuffled or selected. For Roman-empire the split `split_i` consists of columns $i$ of the three masks of shape (N, 10); the hash is computed over the bytes of this column in node order. The printed table of the saved run, with the ten Roman-empire rows combined:
 
 | Graph | Split | train | val | test | train, % | val, % | test, % | Covered | Outside masks |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -270,20 +293,20 @@ For each split the notebook computes the sizes and shares of train, validation a
 | PubMed | public | 60 | 500 | 1000 | 0.30 | 2.54 | 5.07 | 1560 | 18157 |
 | Roman-empire | each of split_0 – split_9 | 11331 | 5665 | 5666 | 50.00 | 25.00 | 25.00 | 22662 | 0 |
 
-In the notebook output Roman-empire takes ten rows with the same numbers and different hashes; next to each row the first 12 characters of the SHA-256 of the train, validation and test masks are printed.
+In the notebook output Roman-empire takes ten rows with the same numbers and different hashes; next to each row the first 12 characters of the SHA-256 of the train, validation and test masks are printed. For example, split_0 has the train mask hash beginning with `19ae266aed73` and split_1 with `9262fc7acb69`.
 
 How to read the table:
 
 - In Planetoid 0.3–5.2 percent of the nodes are labelled for training, and most nodes of PubMed belong to no mask at all. In Roman-empire half of the nodes are train nodes, and every split covers all nodes.
 - There are no overlaps in any split.
 - All ten train masks of Roman-empire are different (`distinct train masks 10`), while the triple of sizes is the same (`distinct (train, val, test) count triples 1`). The splits are different sets of nodes of the same size.
-- The hashes of the public Planetoid masks coincide with the fingerprints of stage 04: for example, the Cora train mask starts with `b211325c561d` in both notebooks. Hence the overview and the training use the same masks.
+- The hashes of the public Planetoid masks coincide with the fingerprints of stage 04: for example, the Cora train mask starts with `b211325c561d` in both notebooks, and all nine public masks are equal in split_summary.csv of this stage and data_fingerprints.json of stage 04. Hence the overview and the training use the same masks.
 
 The masks are part of the data. In this stage no model is trained or evaluated on them; the absence of training in stage 05 does not change the fact that the data have train, validation and test sets.
 
 ## 8. Class frequencies and homophily
 
-The frequencies $n_c$ and shares $n_c/N$ are computed over all nodes. Homophily is computed on the overview graph of section 5 with the $D_c$ and $q_c$ of section 3. The markdown cell reminds that class 0 of CiteSeer contains the 15 featureless nodes that Planetoid stores with label 0 (stage 02 shows that they have no class in the original release); they are kept as stored.
+The frequencies $n_c$ and shares $n_c/N$ are computed over all nodes. Homophily is computed on the overview graph of section 5 with the $D_c$ and $q_c$ of section 3. The markdown cell reminds that class 0 of CiteSeer contains the 15 featureless nodes that Planetoid stores with label 0 (stage 02 notes that they have no class in the original release); they are kept as stored. The printed table of the saved run:
 
 | Graph | $m$ | Within-class pairs | $h_{\mathrm{edge}}$ | $b$ | $h_{\mathrm{adj}}$ |
 |---|---:|---:|---:|---:|---:|
@@ -302,7 +325,7 @@ How to understand the numbers:
 
 - In the three Planetoid graphs about 74–81 percent of the edges connect papers of the same class, and after the adjustment a high homophily of 0.67–0.77 remains. The adjustment is larger for PubMed ($b = 0.3706$), because it has only three classes and the edge ends are concentrated in two large ones.
 - In Roman-empire only 1544 of the 32927 edges, about 4.7 percent, connect nodes of the same class. The value $b = 0.0895$ is what the thought model of independent ends would give; the actual share is lower, so $h_{\mathrm{adj}}$ is slightly negative. In Roman-empire linked nodes belong to the same class less often than would be expected from the degree volumes of the classes.
-- The dataset README gives the rounded edge homophily 0.05 and adjusted homophily −0.05. The measurements agree with them after rounding; whether the definitions of the literature source coincide with those of the notebook was not checked separately.
+- The dataset README gives the rounded edge homophily 0.05 and adjusted homophily −0.05. The values of the notebook agree with them after rounding; the notebook does not establish that the definitions of the literature source coincide with those of section 3.
 
 A negative $h_{\mathrm{adj}}$ is a description of the graph, not a forecast of model quality. It does not prove that a GCN on Roman-empire will necessarily lose to a model without the graph: the features, the degree distribution and the structure of links between specific classes also influence the result. This has to be measured separately.
 
@@ -333,18 +356,18 @@ The classes of Roman-empire differ strongly in size: from 312 nodes (class 16) t
 
 ## 9. Roman-empire class matrix
 
-The code cell builds $K$ of size $18 \times 18$ and $P$ for Roman-empire and checks six arithmetic properties that must hold exactly:
+The code cell builds $K$ of size $18 \times 18$ and $P$ for Roman-empire and checks six arithmetic properties that must hold exactly. The labels in the first column are the names printed by the notebook:
 
-| Check | What it confirms |
+| Check, as printed | What it confirms |
 |---|---|
-| K symmetric | each edge is counted in both directions |
-| sum K = 2m | each end of each edge is counted exactly once |
-| row sums of K = D_c | the rows agree with the degree volumes of section 8 |
-| rows of P with D_c > 0 sum to 1 | the row normalization is done correctly (tolerance $10^{-12}$) |
-| trace(K) / 2m = h_edge | the diagonal agrees with the number of within-class pairs |
-| b recomputed from K row sums | $b$ from the rows of $K$ coincides with $b$ of section 8 |
+| `K symmetric` | each edge is counted in both directions |
+| `sum K = 2m` | each end of each edge is counted exactly once |
+| `row sums of K = D_c` | the rows agree with the degree volumes of section 8 |
+| `rows of P with D_c > 0 sum to 1` | the row normalization is done correctly (tolerance $10^{-12}$) |
+| `trace(K) / 2m = h_edge` | the diagonal agrees with the number of within-class pairs |
+| `b recomputed from K row sums` | $b$ from the rows of $K$ coincides with $b$ of section 8 |
 
-All six are PASS; there are no classes with $D_c = 0$, so all rows of $P$ are defined. The agreement of $K$ with the independently computed $D_c$, $h_{\mathrm{edge}}$ and $b$ links three sections of the notebook: an error in one function would break at least one equality. In particular, the trace of $K$ equals 3088 – twice the 1544 within-class pairs.
+In the saved run all six are PASS, and the line `classes with D_c = 0 (undefined row of P): []` shows that all rows of $P$ are defined. The agreement of $K$ with the independently computed $D_c$, $h_{\mathrm{edge}}$ and $b$ links three sections of the notebook: an error in one function would break at least one equality. In particular, the trace of $K$ in roman_class_counts.csv equals 3088 – twice the 1544 within-class pairs.
 
 Then for each class the notebook prints $n_c/N$, $q_c$, $D_c$, the diagonal entry $P_{cc}$ and the largest off-diagonal share with the class number of the neighbour. Observations:
 
@@ -353,22 +376,22 @@ Then for each class the notebook prints $n_c/N$, $q_c$, $D_c$, the diagonal entr
 - **The asymmetry of $P$** is visible on the same pair: $P_{12} \approx 0.402$, $P_{21} \approx 0.426$ with $K_{12} = K_{21} = 4018$.
 - **The class size and the number of edge ends differ**: class 0 has $n_c/N = 0.0417$ but $q_c = 0.0625$; class 3 has $0.1104$ and $0.0932$. Therefore both shares are printed next to each row.
 
-The full matrix $K$ is saved in roman_class_counts.csv, and $P$ in roman_class_row_normalized.csv and shown in the third figure of section 10. There is no need to reprint all 324 cells here: the figure and the CSV are easier to read.
+The full matrix $K$ is saved in roman_class_counts.csv, and $P$ in roman_class_row_normalized.csv; $P$ is also shown in the third figure of section 10. There is no need to reprint all 324 cells here: the figure and the CSV are easier to read.
 
 ## 10. Figures
 
-Three figures are saved as PNG in `outputs/figures`. They illustrate the tables of sections 5, 6 and 9 and are not evidence of the quality of a future classification. The figures shown are from the saved Colab run of the current PyG version, and the observations below describe these figures; numbers quoted from the tables of sections 5, 6 and 9 remain from the previous local run, like the other numerical examples of this guide.
+Three figures are drawn in the notebook and saved as PNG in `outputs/figures`. They illustrate the tables of sections 5, 6 and 9 and are not evidence of the quality of a future classification. The figures below are the files written by the saved run.
 
 ### Row norms of the features
 
 ![Distributions of the row norms of the raw features](outputs/figures/feature_norms.png)
 
-Four histograms, one per graph: the horizontal axis is the Euclidean norm of a row of the raw features, the vertical axis is the number of nodes (50 bins, linear axes). Each graph has its own scale: the numbers on the axes of different panels are not comparable. The number of zero rows is printed in the corner of each panel.
+Four histograms, one per graph: the horizontal axis is the Euclidean norm of a row of the raw features, the vertical axis is the number of nodes (50 bins, linear axes). Each graph has its own scale: the numbers on the axes of different panels are not comparable. The number of zero rows is printed in the upper right corner of each panel.
 
-- Cora shows separate bars: the norms of binary rows are roots of integers, so the values are discrete. The bulk lies around 4–5.
+- Cora shows separate bars: the norms of binary rows are roots of integers, so the values are discrete. The bulk lies around 4–5, with a few rows between 1 and 3.5.
 - CiteSeer shows a small bar at zero on the left – the 15 zero rows; the bulk lies around 5–6.5.
-- The PubMed distribution is continuous and concentrated around 0.3–0.5.
-- In Roman-empire the bulk lies between about 0.3 and 2, with a separate peak near 3 and rare values up to 6.8; the 62 zero rows are at zero.
+- The PubMed distribution is continuous and concentrated around 0.3–0.5, with a thin tail to the right; rows near the maximum norm 1.2907 are too few to be visible.
+- In Roman-empire the bulk lies between about 0.3 and 2, with a separate peak near 3 and rare values further right up to the maximum 6.8186; the 62 zero rows form a small bar at zero.
 
 ### Degree distributions
 
@@ -377,17 +400,17 @@ Four histograms, one per graph: the horizontal axis is the Euclidean norm of a r
 For each graph a point shows a degree value (horizontal axis) and the number of nodes with this degree (vertical axis); both axes are logarithmic. Zero cannot be placed on a logarithmic axis: $\log 0$ is undefined. Therefore isolated nodes are not drawn as points, and their number is written separately in each panel: 48 for CiteSeer and 0 for the others.
 
 - In the three Planetoid graphs the points descend from hundreds (Cora) or thousands (CiteSeer, PubMed) of nodes with small degree to single nodes with degree around 100–170: a long tail of hubs.
-- In Roman-empire the points start at degree 2 and end at 14; there is no tail of hubs. The tick labels of the horizontal axis of this panel partly overlap (around 3 and 4); this is a feature of the saved figure and does not affect the values of the points.
+- In Roman-empire the points start at degree 2 and end at 14; there is no tail of hubs. The two leftmost points, at degrees 2 and 3, lie near $10^4$ nodes. The tick labels of the horizontal axis of this panel partly overlap (around 3 and 4); this is a feature of the saved figure and does not affect the values of the points.
 
 ### Matrix P of Roman-empire
 
 ![Row-normalized class matrix of Roman-empire](outputs/figures/roman_class_matrix.png)
 
-A row is the class $c$ of a node, a column the class $d$ of a neighbour; each cell shows $P_{cd}$ with two decimals. The row labels contain the class number and, in parentheses, the number of its nodes $n_c$. The colour scale runs from 0 to 1 (`viridis`): dark means a small share, light a large one. The largest values are about 0.4, so almost all cells are dark, and the pairs of classes 1 and 2 stand out. Each row sums to 1, the columns do not. The diagonal is dark almost everywhere, which corresponds to the low homophily. The title reminds that the matrix is row-normalized and not symmetric.
+A row is the class $c$ of a node, a column the class $d$ of a neighbour; each cell shows $P_{cd}$ with two decimals. The row labels contain the class number and, in parentheses, the number of its nodes $n_c$. The colour scale runs from 0 to 1 (`viridis`): dark means a small share, light a large one. The largest values are about 0.4, so almost all cells are dark, and the cells of classes 1 and 2 (0.40 and 0.43) stand out, followed by 0.33 for class 7 → 5 and 0.30 for class 11 → 17. Each row sums to 1, the columns do not. The diagonal is dark almost everywhere, which corresponds to the low homophily. The title reminds that the matrix is row-normalized and not symmetric.
 
 ## 11. Summary table
 
-One row per graph with the main numbers of sections 5–8. For Roman-empire the sizes of train, validation and test are given only because they are the same in all ten splits; otherwise the entry would be null.
+One row per graph with the main numbers of sections 5–8. For Roman-empire the sizes of train, validation and test are given only because they are the same in all ten splits; otherwise the entry would be null. The printed table of the saved run, in the same order of rows:
 
 | Quantity | Cora | CiteSeer | PubMed | Roman-empire |
 |---|---:|---:|---:|---:|
@@ -412,52 +435,52 @@ The table collects numbers that have already been discussed. Roman-empire stands
 
 ## 12. Saved artifacts
 
-The code cell writes the following files to `05-roman-overview/outputs`; a repeated full run replaces exactly these files, and other files in the folder are left untouched:
+The code cell writes the following files to `05-roman-overview/outputs`; a repeated full run replaces exactly these files, and other files in the folder are left untouched. The [outputs](outputs) folder next to this guide contains the files written by the saved run:
 
 | File | Contents |
 |---|---|
 | `dataset_summary.csv`, `dataset_summary.json` | the summary of section 11; the JSON additionally contains the full edge, feature and homophily data, including the exact $\sum_c D_c^2$ and $(2m)^2$ |
 | `class_frequencies.csv`, `class_frequencies.json` | $n_c$, $n_c/N$, $D_c$, $q_c$ and the class names for all graphs |
-| `split_summary.csv`, `split_summary.json` | all 13 splits: sizes, shares, coverage and the full SHA-256 of the masks |
-| `fingerprints.json` | SHA-256 of the feature, label and `edge_index` arrays as returned by the reader, as well as of the canonical pairs and masks; the shape and dtype of `edge_index`; the schema of the PyG representation of Roman-empire |
+| `split_summary.csv`, `split_summary.json` | all 13 splits: sizes, shares, coverage, overlaps and the full SHA-256 of the masks |
+| `fingerprints.json` | SHA-256 of the feature, label and `edge_index` arrays as returned by the readers, of the unique pairs and of the masks; the shape and dtype of each `edge_index`; the schema of the Roman-empire PyG data |
 | `roman_class_counts.csv` | the matrix $K$ with the row sums, $n_c$ and $q_c$ |
 | `roman_class_row_normalized.csv` | the matrix $P$ and $D_c$ |
-| `config.json` | definitions, readers and their sources (class, relative root, download address), the quantile rule, the results of the checks of $K$, versions, processor, time |
+| `config.json` | definitions, data readers and their download addresses, the quantile rule, the results of the checks of $K$, versions, processor, time |
 | `figures/*.png` | the three figures of section 10 |
+
+In fingerprints.json the field `format` states how the hashes are computed (the bytes of each array as returned by the PyG reader, C order; masks as `uint8`). The block `roman_pyg_data` records the reader, the dataset name, the relative root and the schema of the six attributes, and for every graph the block `edge_index_pyg` records the layout, shape, dtype and hash of `edge_index`, next to the hash of the unique pairs `unique_pairs_u_lt_v_int64`. In config.json the block `data_readers` records, for both readers, the class, the relative root and the download address `reader_download_base_url`, with a note that these are branch addresses without a fixed revision.
 
 The notebook saves no copies of the features, labels, edges and masks: the fingerprints record which data were actually used and make it possible to detect a difference at the next run, but do not guarantee its absence. The cell prints a short line about the written files. config.json explicitly records `"training": false`.
 
-Compared with the files of the previous run, the names and the meaning of several fields have changed. In the fingerprints the key `edges_raw` is replaced by `edge_index_pyg` with shape and dtype; for Roman-empire its hash is taken from the array (2, E) with both orientations and need not coincide with the former hash of the array `edges` (32927, 2) of the source archive. Information about the archive (`roman_archive`: commit, size, SHA-256) is no longer recorded; instead the reader, the root and the schema of the PyG representation are written. In the summary and the edge data the keys `raw_edge_records` and `raw_records` are replaced by `pyg_edge_records` and `input_edge_records`, and in config.json `roman_source` by `data_readers`. The hashes of the features, labels, masks and canonical pairs were expected to stay the same with the previous data; the saved Colab run of the current version recorded the same hashes.
-
 ## 13. Limits of interpretation
 
-The section was written before the notebook was run.
+The section lists what the results do not mean.
 
 - **Description, not evaluation.** All statistics describe the datasets. Using all labels for homophily and the class matrix is a fixed descriptive analysis; it chooses no feature preparation, architecture, seed or split and says nothing about the accuracy of a future model.
 - **Homophily is one property among many.** The graphs also differ in size, degree distribution, kind of features and share of labelled nodes; a later difference between models on them cannot be attributed to homophily alone.
 - **No claims of significance.** Edges are not independent observations; there are no tests, intervals or bootstrap.
 - **Feature scales.** Binary bag of words, TF/IDF weights and the real-valued features of Roman-empire have different scales; their norms are not directly comparable. How to prepare the Roman-empire features for a model is decided in the next stage, not here.
-- **Literature.** The dataset README gives rounded statistics; the numbers of the previous run given here were obtained with the definitions of section 3 and were not adjusted to the published rounding. The current version obtains the data through the PyG reader; its run in Google Colab was checked against the saved results.
-- **Environment and data.** The overview runs on the CPU and uses the data described in section 2. The readers download missing files from the official repositories at a branch, not at a fixed revision; `fingerprints.json` records the data actually used, so a difference can be detected but cannot be excluded in advance.
+- **Literature.** The dataset README gives rounded statistics; the values here are measured on the data returned by the PyG reader with the definitions of section 3 and are not adjusted to any published rounding.
+- **Environment and data.** The overview runs on the CPU and uses the data described in section 2. The readers download missing files from the official repositories at a branch, not at a fixed revision; `fingerprints.json` records the data actually used, so a later difference can be detected but is not excluded in advance.
 
 ## Sources
 
-The References cell of the notebook lists three sources. The external links were not opened when this guide was prepared. The Roman-empire data are obtained by the standard PyG reader from the official repository; the notebook neither pins a commit nor checks the archive by size and SHA-256.
+The References cell of the notebook lists three sources:
 
 - Roman-empire: O. Platonov, D. Kuznedelev, M. Diskin, A. Babenko, L. Prokhorenkova. *A critical look at the evaluation of GNNs under heterophily: are we really making progress?* ICLR 2023, [arXiv:2302.11640](https://arxiv.org/abs/2302.11640); data and README: [yandex-research/heterophilous-graphs](https://github.com/yandex-research/heterophilous-graphs).
 - Planetoid splits: Z. Yang, W. W. Cohen, R. Salakhutdinov. *Revisiting semi-supervised learning with graph embeddings.* ICML 2016, [arXiv:1603.08861](https://arxiv.org/abs/1603.08861).
 - Data reading: PyTorch Geometric 2.8.1, classes [torch_geometric.datasets.Planetoid](https://pytorch-geometric.readthedocs.io/en/2.8.1/generated/torch_geometric.datasets.Planetoid.html) and [torch_geometric.datasets.HeterophilousGraphDataset](https://pytorch-geometric.readthedocs.io/en/2.8.1/generated/torch_geometric.datasets.HeterophilousGraphDataset.html).
 
-The information about Roman-empire in this guide is limited to the README and the license file of the repository, read at the commit given above when an earlier version of this guide was prepared, and to the code of the PyG 2.8.1 reader. The formulas of the quantile, homophily and the matrices $K$ and $P$, the thought model for $b$ and the arithmetic examples are explanations of the notebook code for study purposes; they do not add any performed checks.
+The Roman-empire data are obtained by the standard PyG reader from the official repository; the notebook neither pins a commit nor checks the archive by size and SHA-256. The information about Roman-empire beyond the notebook is limited to the README and the license file of the repository at the commit cited in the theoretical part, and to the behaviour of the PyG 2.8.1 reader described in the notebook. The formulas of the quantile, homophily and the matrices $K$ and $P$, the thought model for $b$ and the arithmetic examples are explanations of the notebook code for study purposes; they do not add any performed checks.
 
 ## Library versions and environment
 
-The last code cell prints the execution environment; in the previous local run these were Python 3.12.15, NumPy 2.5.4, PyTorch 2.14.1+cpu, PyG 2.8.1, Matplotlib 3.11.2; Windows 11, an Intel64 processor with 4 logical cores. The full notebook time was 12.0 s: the overview trains no models and runs quickly. The saved Colab run (Python 3.13.18, NumPy 2.4.6, PyTorch 2.14.1+cpu, PyG 2.8.1, Matplotlib 3.10.0; Linux, 2 logical CPUs) took about 9.2 s until its outputs were written; the two times come from different environments and data-cache states and do not measure a speed-up from the change of reader.
+The last code cell prints the execution environment. In the saved Colab run these were Python 3.13.18, NumPy 2.4.6, PyTorch 2.14.1+cpu, PyG 2.8.1 and Matplotlib 3.10.0; the platform `Linux-6.6.159+-x86_64-with-glibc2.39`, processor `x86_64`, 2 logical CPUs. The saved run reports a total time of 9.2 s; its output contains the `Processing...` and `Done!` messages of the Roman-empire reader but no download messages, and the saved outputs do not establish which data files were already present in the runtime before the run. The total time is measured from the import cell; config.json records 9.196 s until the outputs were written. Downloading missing files, the files already kept by the readers and the state of the runtime can all affect the running time, so 9.2 s is not a guaranteed time for a fresh runtime. Colab runtimes differ in their hardware and software, so on another runtime or machine the times can differ. This information is needed for reproduction and is not part of the scientific result.
 
 ## Summary: what is established and what remains open
 
-**Established by measurements of the previous run.** Roman-empire contains $N = 22662$ nodes, $m = 32927$ unique undirected edges without self-loops, $F = 300$ features and $C = 18$ classes; in the source archive each edge is written once, and the PyG reader adds the reverse orientation without changing $m$. The degrees lie in the range 2–14, there are no isolated nodes. The features are dense and signed: about 50.09 percent of the entries are negative, 62 rows are completely zero, and there are no exact zeros outside these rows. The edge homophily of about 0.0469 and the degree-adjusted homophily of about −0.0468 contrast with 0.74–0.81 and 0.67–0.77 for Cora, CiteSeer and PubMed. The matrix $P$ shows a small diagonal and pronounced links between certain pairs of different classes. The ten official splits of 11331/5665/5666 nodes are different, do not overlap and cover all nodes. The public masks of Planetoid coincide with the masks of stage 04. The saved results of the run of the current version in Google Colab confirmed that the scientific characteristics coincide after the change of reader.
+**Established by the saved run.** Roman-empire, as returned by the PyG reader, contains $N = 22662$ nodes, $F = 300$ features and $C = 18$ classes; its `edge_index` of shape (2, 65854) lists every edge in both orientations and describes $m = 32927$ unique undirected edges without self-loops or repeats. The degrees lie in the range 2–14, there are no isolated nodes. The features are dense and signed: about 50.09 percent of the entries are negative, 62 rows are completely zero, and there are no exact zeros outside these rows. The edge homophily of about 0.0469 and the degree-adjusted homophily of about −0.0468 contrast with 0.74–0.81 and 0.67–0.77 for Cora, CiteSeer and PubMed. The matrix $P$ shows a small diagonal and pronounced links between certain pairs of different classes. The ten official splits of 11331/5665/5666 nodes are different, do not overlap and cover all nodes. The public masks of Planetoid coincide with the masks of stage 04.
 
-**Remains open.** The saved source does not describe how the 300 features of Roman-empire were obtained; there are no class names; whether the repository license applies to the data has not been established. The preparation of the signed features for a model has not been chosen. Whether the definition of adjusted homophily is identical to the one in the literature has not been checked separately. The overview does not say how a GCN or other models will behave on Roman-empire: low homophily is one property among many, and this stage does not establish its causal role.
+**Remains open.** The source does not describe how the 300 features of Roman-empire were obtained; there are no class names; whether the repository license applies to the data has not been established. The preparation of the signed features for a model has not been chosen. Whether the definition of adjusted homophily is identical to the one in the literature is not established by the notebook. The overview does not say how a GCN or other models will behave on Roman-empire: low homophily is one property among many, and this stage does not establish its causal role.
 
-**How the result is used further.** According to the scientific plan of the project, the next stage compares the own GCN with an own MLP on the three Planetoid graphs and Roman-empire, using the ten official splits of Roman-empire. This will require a separate definition of the preparation of the Roman-empire features, identical within the compared pair; the reverse edge records needed to build $S$ are already present in the PyG representation. This stage has not yet been prepared or performed. The accepted model and protocol are described in the [stage 04 guide](../04-gcn-training/README.md).
+**How the result is used further.** According to the scientific plan of the project, the next stage compares the custom GCN with a custom MLP on the three Planetoid graphs and Roman-empire, using the ten official splits of Roman-empire. This will require a separate definition of the preparation of the Roman-empire features, identical within the compared pair; the reverse edge records needed to build $S$ are already present in the `edge_index` returned by the reader. This comparison is not part of the present stage. The model and protocol of stage 04 are described in the [stage 04 guide](../04-gcn-training/README.md).

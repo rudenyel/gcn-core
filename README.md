@@ -9,7 +9,7 @@ The project aims to implement a graph convolutional network (GCN, Kipf & Welling
 
 PyTorch Geometric is used to load the datasets and as a reference implementation for checking the custom GCN layer.
 
-This `main` branch contains the notebooks of all stages and the English documentation. Each stage folder holds the notebook of the stage and its study guide (`README.md`).
+This `main` branch contains the notebooks of all stages and the English documentation. Each stage folder holds the notebook of the stage and its study guide (`README.md`). The notebooks are saved with their cell outputs. The saved notebooks of stages 04 and 05 come from a run in Google Colab, and the folders of these stages also contain `outputs/` with the files written by the same run.
 
 Study guide: [GCN Study Guide: Foundations, Derivation, and Limitations](docs/gcn-study-guide/README.md).
 
@@ -45,6 +45,8 @@ Train a custom two-layer GCN on the three Planetoid graphs with five seeds per g
 
 - Notebook: [GCN training](04-gcn-training/04_gcn_training.ipynb)
 - Study guide: [Training a two-layer GCN](04-gcn-training/README.md)
+- Saved outputs: [outputs](04-gcn-training/outputs)
+- [Open in Colab](https://colab.research.google.com/drive/1dyQPVLzw8AttrWTCWKfom3JOh71q7jUK?usp=sharing)
 
 ### 05 – Roman-empire and the three Planetoid graphs
 
@@ -52,6 +54,8 @@ Describe the raw features, graph structure, official splits, homophily and class
 
 - Notebook: [Roman-empire overview](05-roman-overview/05_roman_overview.ipynb)
 - Study guide: [Roman-empire data overview](05-roman-overview/README.md)
+- Saved outputs: [outputs](05-roman-overview/outputs)
+- [Open in Colab](https://colab.research.google.com/drive/13dw9O5J5bJWQO0ZFYpzZv9kmnOQJwJXq?usp=drive_link)
 
 ## Running in Google Colab
 
@@ -61,7 +65,7 @@ Google Colab is the main way to run the notebooks of all stages; a CPU runtime i
 2. Choose **File → Save a copy in Drive** to work in your own copy.
 3. Choose **Runtime → Run all** to run all cells from top to bottom.
 
-Stages without a Colab link (04 and 05) are run from the downloaded notebook: download the notebook file from the **Notebook** link of the stage, choose **File → Upload notebook** in Colab and select the downloaded file, select a CPU runtime under **Runtime → Change runtime type**, and then choose **Runtime → Run all**.
+Alternatively, a notebook can be run from a downloaded file: download the notebook file from the **Notebook** link of the stage, choose **File → Upload notebook** in Colab and select the downloaded file, select a CPU runtime under **Runtime → Change runtime type**, and then choose **Runtime → Run all**.
 
 ## Running locally (optional)
 

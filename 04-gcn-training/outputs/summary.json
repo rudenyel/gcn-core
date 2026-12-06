@@ -1,0 +1,38 @@
+[
+  {
+    "dataset": "Cora",
+    "runs": 5,
+    "test_acc_mean": 0.8223999977111817,
+    "test_acc_sd_ddof1": 0.00502989554808848,
+    "val_acc_mean": 0.797599995136261,
+    "val_acc_sd_ddof1": 0.005176869468452619,
+    "best_epoch_mean": 609.2,
+    "best_epoch_sd_ddof1": 62.166711349403066,
+    "epochs_run_min": 632,
+    "epochs_run_max": 790
+  },
+  {
+    "dataset": "CiteSeer",
+    "runs": 5,
+    "test_acc_mean": 0.7061999917030335,
+    "test_acc_sd_ddof1": 0.0017888613392643363,
+    "val_acc_mean": 0.703600001335144,
+    "val_acc_sd_ddof1": 0.007924637093650096,
+    "best_epoch_mean": 738.2,
+    "best_epoch_sd_ddof1": 156.24243981709964,
+    "epochs_run_min": 679,
+    "epochs_run_max": 1000
+  },
+  {
+    "dataset": "PubMed",
+    "runs": 5,
+    "test_acc_mean": 0.794599997997284,
+    "test_acc_sd_ddof1": 0.0027018451108731744,
+    "val_acc_mean": 0.801199996471405,
+    "val_acc_sd_ddof1": 0.0022803606991869574,
+    "best_epoch_mean": 297.6,
+    "best_epoch_sd_ddof1": 23.308796622734516,
+    "epochs_run_min": 368,
+    "epochs_run_max": 425
+  }
+]

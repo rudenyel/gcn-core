@@ -1,0 +1,65 @@
+{
+  "Cora": {
+    "dataset": "Cora",
+    "nodes": 2708,
+    "features": 1433,
+    "classes": 7,
+    "edge_index_columns": 10556,
+    "S_nnz": 13264,
+    "train": 140,
+    "val": 500,
+    "test": 1000,
+    "zero_feature_rows": 0,
+    "max_row_sum_error": 1.1920928955078125e-07,
+    "sha256": {
+      "train_mask_uint8": "b211325c561d6f73f978a4b0f3d44571c58eb70ca55a2aa27b9d4988344476c1",
+      "val_mask_uint8": "96c8f5dc197fc3c014b3d655f1c28d0d276221e867ca01d64f74edb39cfb7173",
+      "test_mask_uint8": "ec05c123cc125ff38ad3963cba5d85415a2e7b125dc68064bbf65fb0661644e6",
+      "labels_int64": "d0018d7ffd314eb25a4904973f2c7eb1b7be135d668de42d453714724f8e9d03",
+      "features_row_normalized_float32": "1a213087243ca1ee26967d0809d04997d276f0911fe5f8d994f49b3aa873b675",
+      "S_indices_int64_values_float32": "c7f26377f8e192a3af7e2eec1074b34de733017c0e9e807535c1160a481618eb"
+    }
+  },
+  "CiteSeer": {
+    "dataset": "CiteSeer",
+    "nodes": 3327,
+    "features": 3703,
+    "classes": 6,
+    "edge_index_columns": 9104,
+    "S_nnz": 12431,
+    "train": 120,
+    "val": 500,
+    "test": 1000,
+    "zero_feature_rows": 15,
+    "max_row_sum_error": 2.384185791015625e-07,
+    "sha256": {
+      "train_mask_uint8": "8efce52f9800be63f1ac0858b52958bbdde930d20ce5a0b4e5431c13a7d16eab",
+      "val_mask_uint8": "b11b25e3892ac2656e35555f2ea1ddcbccba18f2f1233baffbfdaacf3a7fda63",
+      "test_mask_uint8": "e5f2dd697aa940453faf3ca12682f7ddb7da9a7b011e141672be2b230889b30a",
+      "labels_int64": "448f8c04e02516b2784cfd3c5d82049f84ea77d6ef94c65ee19f8ea8b792b0fa",
+      "features_row_normalized_float32": "d00c6fd7410af29646fb4678926e72ece1ef8a9a910b09d100ca0db4abfcb849",
+      "S_indices_int64_values_float32": "8a5a28f72f8eff4a25e31cd72e5a40a789b55113c7c2d36fc553ce5f3aabd727"
+    }
+  },
+  "PubMed": {
+    "dataset": "PubMed",
+    "nodes": 19717,
+    "features": 500,
+    "classes": 3,
+    "edge_index_columns": 88648,
+    "S_nnz": 108365,
+    "train": 60,
+    "val": 500,
+    "test": 1000,
+    "zero_feature_rows": 0,
+    "max_row_sum_error": 2.384185791015625e-07,
+    "sha256": {
+      "train_mask_uint8": "c212c436a88f7ca1f236f4e98a2ce1070e4a7e1bdf1d9f8e3899ee8d0aa8b429",
+      "val_mask_uint8": "71f6cee77418b9ccab03e3c6a04a71f1fe0c07007ba3f006589bdda856de0b8b",
+      "test_mask_uint8": "fd659d892af41768c740746a0ecccdb3984e5277939e9264588b5f6efb4d5385",
+      "labels_int64": "973a30d7c0567fe67fb9026058f1105859f87d44981b7b88992d648877d174c7",
+      "features_row_normalized_float32": "766069186d02109aa25c516a144fd88d0976732f05dc138efdf313de7e5d508f",
+      "S_indices_int64_values_float32": "7edc6dbb1643f2d8a9bb8802740412e74a714fb2afeae5c332b2c0c3fd6a5885"
+    }
+  }
+}
