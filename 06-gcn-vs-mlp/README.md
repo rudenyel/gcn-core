@@ -353,7 +353,7 @@ $$
 S (X W + \mathbf{1} b^{\top}) = S (X W) + (S \mathbf{1}) b^{\top}.
 $$
 
-$(S \mathbf{1})_i = \sum_{j} S_{ij}$ is the sum of row $i$, and in general it is not equal to 1. In the chain of section 3.4 it is 0.908 for node 0 and 1.075 for node 1. The bias would then enter different nodes with different degree-dependent factors, and that would be a different layer. In the chosen variant the bias acts on all nodes in the same way, as in the MLP.
+$`(S \mathbf{1})_i = \sum_{j} S_{ij}`$ is the sum of row $i$, and in general it is not equal to 1. In the chain of section 3.4 it is 0.908 for node 0 and 1.075 for node 1. The bias would then enter different nodes with different degree-dependent factors, and that would be a different layer. In the chosen variant the bias acts on all nodes in the same way, as in the MLP.
 
 ### 4.4 ReLU, dropout and logits
 
@@ -474,7 +474,7 @@ $$
 \frac{\partial \mathcal{L}}{\partial W^{(1)}} = (S \widetilde{X})^{\top} G_P = \sum_{i} \sum_{j} S_{ij} \widetilde{x}_j g_i^{\top}, \qquad \frac{\partial \mathcal{L}}{\partial b^{(1)}} = G_P^{\top} \mathbf{1},
 $$
 
-where $g_i^{\top}$ is row $i$ of $G_P$ and $\widetilde{x}_j^{\top}$ is row $j$ of $\widetilde{X}$. Each term $\widetilde{x}_j g_i^{\top}$ is an $F_{\mathrm{in}} \times F_{\mathrm{hid}}$ matrix, like $W^{(1)}$. For the MLP the same formulas hold with $S$ replaced by the identity matrix $I$. In `torch.nn.Linear` the stored gradient is transposed, in accordance with the shape of its weight.
+where $g_i^{\top}$ is row $i$ of $G_P$ and $`\widetilde{x}_j^{\top}`$ is row $`j`$ of $`\widetilde{X}`$. Each term $`\widetilde{x}_j g_i^{\top}`$ is an $`F_{\mathrm{in}} \times F_{\mathrm{hid}}`$ matrix, like $W^{(1)}$. For the MLP the same formulas hold with $S$ replaced by the identity matrix $I$. In `torch.nn.Linear` the stored gradient is transposed, in accordance with the shape of its weight.
 
 **What this means.**
 
@@ -679,7 +679,7 @@ The time depends on the machine. It does not indicate the size of a graph: CiteS
 
 ### Difference in percentage points
 
-For a pair with test accuracies $\mathrm{acc}_{\mathrm{GCN}}$ and $\mathrm{acc}_{\mathrm{MLP}}$ (fractions between 0 and 1) the difference in percentage points (p.p.) is
+For a pair with test accuracies $`\mathrm{acc}_{\mathrm{GCN}}`$ and $`\mathrm{acc}_{\mathrm{MLP}}`$ (fractions between 0 and 1) the difference in percentage points (p.p.) is
 
 $$
 \Delta = 100 \left(\mathrm{acc}_{\mathrm{GCN}} - \mathrm{acc}_{\mathrm{MLP}}\right).
@@ -850,7 +850,7 @@ Roman-empire is the only graph on which graph convolution in this configuration 
 
 Beyond this begin the **hypotheses**, which this notebook does not test:
 
-- **Low homophily.** The data overview of stage 05 of this project measured an edge homophily (the share of edges whose two ends have the same class) of 0.05 for Roman-empire against 0.74–0.81 for the Planetoid graphs. Averaging with neighbours of other classes plausibly hurts the GCN. The mechanism is visible in the formulas: for a node with the mean degree of about 2.9, its own row enters the mixture with weight $S_{ii} = 1/\widetilde{d}_i$, of the order of 1/4, and the rows of its neighbours with weights $S_{ij} = 1/\sqrt{\widetilde{d}_i \widetilde{d}_j}$. With symmetric normalization the weights of a row of $S$ can sum to a value other than one ([section 3](#3-the-graph-operator)), so they are not shares of one whole. Still, when the neighbours have comparable degrees, their total weight is clearly larger than the node's own weight, and the neighbours almost always belong to another class. However, the datasets also differ in the kind of features (bag of words, TF/IDF, fastText vectors), in how the graph was built, in the number of classes and in the labelled share (50 % of the nodes against 20 per class). The comparison of the four graphs therefore does not isolate homophily as the cause.
+- **Low homophily.** The data overview of stage 05 of this project measured an edge homophily (the share of edges whose two ends have the same class) of 0.05 for Roman-empire against 0.74–0.81 for the Planetoid graphs. Averaging with neighbours of other classes plausibly hurts the GCN. The mechanism is visible in the formulas: for a node with the mean degree of about 2.9, its own row enters the mixture with weight $`S_{ii} = 1/\widetilde{d}_i`$, of the order of 1/4, and the rows of its neighbours with weights $`S_{ij} = 1/\sqrt{\widetilde{d}_i \widetilde{d}_j}`$. With symmetric normalization the weights of a row of $S$ can sum to a value other than one ([section 3](#3-the-graph-operator)), so they are not shares of one whole. Still, when the neighbours have comparable degrees, their total weight is clearly larger than the node's own weight, and the neighbours almost always belong to another class. However, the datasets also differ in the kind of features (bag of words, TF/IDF, fastText vectors), in how the graph was built, in the number of classes and in the labelled share (50 % of the nodes against 20 per class). The comparison of the four graphs therefore does not isolate homophily as the cause.
 - **Oversmoothing** (the smoothing of features under repeated averaging). A low training accuracy by itself does not prove it, all the more in a model with only two layers. Other possible explanations: an untuned learning rate or width, the epoch budget, the averaging of features of neighbours with other labels. None of them was tested here.
 - **Configuration.** The result refers to this fixed, simple two-layer GCN without tuned settings. Other architectures and tuned hyperparameters may give a different relation between the models on Roman-empire. The obtained difference cannot be carried over to graph neural networks in general.
 
